@@ -1,5 +1,6 @@
 # ParticleInfo.jl
 
+[![CI](https://github.com/rafaelab/ParticleInfo.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/rafaelab/ParticleInfo.jl/actions/workflows/CI.yml)
 [![Documentation](https://github.com/rafaelab/ParticleInfo.jl/actions/workflows/Documentation.yml/badge.svg)](https://github.com/rafaelab/ParticleInfo.jl/actions/workflows/Documentation.yml)
 [![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://rafaelab.github.io/ParticleInfo.jl/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
