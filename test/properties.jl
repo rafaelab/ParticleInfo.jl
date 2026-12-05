@@ -1,9 +1,4 @@
 # ----------------------------------------------------------------------------------------------- #
-#                                         identification                                          #
-# ----------------------------------------------------------------------------------------------- #
-
-
-# ----------------------------------------------------------------------------------------------- #
 #
 @testset "properties: getPDGCode" begin
 	@test getPDGCode(-11) === -11
@@ -13,8 +8,6 @@
 end
 
 
-# ----------------------------------------------------------------------------------------------- #
-#
 @testset "properties: getParticleName" begin
 	@test getParticleName(11) == "e^{-}"
 	@test getParticleName(PDGID(-11)) == getParticleName(Particle(-11)) == "e^{+}"
@@ -28,11 +21,6 @@ end
 	@test_throws ArgumentError getParticleName(1010010030)
 	@test_throws ArgumentError getParticleName(39)
 end
-
-
-# ----------------------------------------------------------------------------------------------- #
-#                                              mass                                               #
-# ----------------------------------------------------------------------------------------------- #
 
 
 # ----------------------------------------------------------------------------------------------- #
@@ -53,8 +41,6 @@ end
 end
 
 
-# ----------------------------------------------------------------------------------------------- #
-#
 @testset "properties: getMass (unit systems and input types)" begin
 	for id ∈ (1, 6, 11, 13, 15, 22, 24, 25, 111, 211, 321, 2212, 2214, 1000020040, 1000260560)
 		@test isapprox(ustrip(u"kg", getMass(UnitSys, id)), getMass(ɄnitSys, id); rtol = 1e-14)
@@ -67,8 +53,6 @@ end
 end
 
 
-# ----------------------------------------------------------------------------------------------- #
-#
 @testset "properties: getMass (nuclei)" begin
 	@test getMass(ɄnitSys, 1000010010) == getMass(ɄnitSys, 2212)
 	@test getMass(ɄnitSys, 1000000010) == getMass(ɄnitSys, 2112)
@@ -83,8 +67,6 @@ end
 end
 
 
-# ----------------------------------------------------------------------------------------------- #
-#
 @testset "properties: getCorpuscleMass" begin
 	@test isapprox(ustrip(u"MeV", uconvert(u"MeV", getCorpuscleMass(UnitSys, 321) * Unitful.c0^2)), 493.677; rtol = 1e-10)
 	@test isapprox(ustrip(u"kg", getCorpuscleMass(321)), getCorpuscleMass(ɄnitSys, -321); rtol = 1e-14)
@@ -95,8 +77,6 @@ end
 end
 
 
-# ----------------------------------------------------------------------------------------------- #
-#
 @testset "properties: getMass (exceptions)" begin
 	@test_throws ArgumentError getMass(ɄnitSys, 51)
 	@test_throws ArgumentError getMass(UnitSys, 4110000)
@@ -120,11 +100,6 @@ end
 
 
 # ----------------------------------------------------------------------------------------------- #
-#                                             charge                                              #
-# ----------------------------------------------------------------------------------------------- #
-
-
-# ----------------------------------------------------------------------------------------------- #
 #
 @testset "properties: getChargeNumber" begin
 	@test getChargeNumber(11) === -1 // 1
@@ -141,8 +116,6 @@ end
 end
 
 
-# ----------------------------------------------------------------------------------------------- #
-#
 @testset "properties: getCharge" begin
 	@test getCharge(ɄnitSys, -11) == ɄnitSys.e
 	@test getCharge(ɄnitSys, 11) == - ɄnitSys.e
@@ -154,11 +127,6 @@ end
 	@test @inferred(getCharge(ɄnitSys, 11)) isa Float64
 	@test_throws ArgumentError getCharge(ɄnitSys, 4110000)
 end
-
-
-# ----------------------------------------------------------------------------------------------- #
-#                                              spin                                               #
-# ----------------------------------------------------------------------------------------------- #
 
 
 # ----------------------------------------------------------------------------------------------- #
@@ -180,8 +148,6 @@ end
 end
 
 
-# ----------------------------------------------------------------------------------------------- #
-#
 @testset "properties: getSpin" begin
 	@test getSpin(ɄnitSys, 11) == ɄnitSys.ħ / 2
 	@test getSpin(ɄnitSys, 22) == ɄnitSys.ħ

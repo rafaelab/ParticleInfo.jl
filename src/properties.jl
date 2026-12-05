@@ -105,9 +105,11 @@ The catalogue is queried with `abs(id)`, since particles and antiparticles have 
 @inline getCorpuscleMass(U::AbstractUnitSystem, id::ParticleType) = begin
 	M = typeof(1.0 * u"kg")
 	m = convert(M, _getCatalogueParticle(abs(getPDGCode(id))).mass.value)::M
+
 	if m < zero(m)
 		throw(ArgumentError("The mass of the particle with PDG code $(getPDGCode(id)) is unknown: it is not tabulated in Corpuscles.jl."))
 	end
+	
 	return unitifyQuantity(U, m, u"kg")
 end
 
