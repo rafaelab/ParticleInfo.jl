@@ -1,0 +1,30 @@
+name = "ParticleInfo"
+uuid = "58495147-0823-4ea8-a373-0ee077162094"
+version = "0.1.0"
+authors = ["Rafael Alves Batista <rafaelab@users.noreply.github.com>"]
+
+[deps]
+Corpuscles = "e78a0372-c628-4773-9c8d-eb17d149bf93"
+Cosmonstants = "e0d7c536-3de7-4c2b-9b69-05e39c337d9a"
+PrecompileTools = "aea7be01-6a6a-4083-8856-8a6e6704d82a"
+Unitful = "1986cc42-f94f-5a68-af5c-568840ba703d"
+UnitToggler = "39985c02-4740-4dd2-8614-c18e272681f0"
+
+[sources]
+Cosmonstants = {url = "https://github.com/rafaelab/Cosmonstants.jl", rev = "main"}
+UnitToggler = {url = "https://github.com/rafaelab/UnitToggler.jl", rev = "main"}
+
+[compat]
+Corpuscles = "2.1"
+Cosmonstants = "1.5"
+PrecompileTools = "1.2"
+Test = "1"
+Unitful = "1.22"
+UnitToggler = "0.2"
+julia = "1.11"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Test"]

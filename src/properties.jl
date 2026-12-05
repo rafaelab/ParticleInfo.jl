@@ -1,0 +1,326 @@
+export
+	getPDGCode,
+	getParticleName,
+	getMass,
+	getRestEnergy,
+	getCharge,
+	getChargeNumber,
+	getSpin,
+	getSpinNumber
+
+public
+	getCorpuscleMass,
+	getCorpuscleName
+
+
+###################################################################################################
+#                                         identification                                          #
+###################################################################################################
+
+@doc """
+	getParticleName(id)
+
+Name of a particle in TeX format (math mode, without delimiters).
+For nuclei (see [`isNucleus`](@ref)), the format is `^{A}_{Z}\\text{X}`, where `X` is the symbol of the chemical element (e.g., `^{4}_{2}\\text{He}`); for antinuclei, the symbol is overlined (`^{4}_{2}\\overline{\\text{He}}`).
+Following `Corpuscles.jl`, this includes the proton with its baryon-style code (`getParticleName(2212) == "^{1}_{1}\\text{H}"`); the (anti)neutron, which has no chemical element, keeps its catalogue name.
+The isomer level of a nucleus is not represented.
+For other particles, the TeX name in the catalogue of `Corpuscles.jl` is returned.
+
+# Input
+- `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
+
+# Output
+- `String`: TeX representation of the name of the particle
+
+# Exceptions
+- `ArgumentError` if the particle is not in the catalogue of `Corpuscles.jl`, if it is a hypernucleus, or if its atomic number exceeds that of the heaviest known element (118)
+"""
+@inline getParticleName(id::ParticleType) = isNucleus(id) ? getNucleusName(id) : getCorpuscleName(id)
+
+
+
+###################################################################################################
+#                                              mass                                               #
+###################################################################################################
+
+@doc """
+	getMass(U, id)
+	getMass(id)
+
+Rest mass of a particle.
+Particles and antiparticles have the same mass.
+
+Every mass comes from the catalogue of `Corpuscles.jl` (PDG values, see [`getCorpuscleMass`](@ref)); nuclei are built from the masses of the proton and the neutron in that catalogue (see [`getNucleusMass`](@ref)).
+Particles whose mass is not tabulated there (e.g., the neutrinos, for which `Corpuscles.jl` stores a placeholder) or which are absent from it (e.g., the graviton) raise an `ArgumentError`.
+
+The masses of the quarks are not kinematic rest masses, since quarks are confined: they are running masses in the MS-bar scheme (at μ = 2 GeV for u, d, and s, and at μ = m̄ for c and b), except for the top quark, whose mass comes from direct measurements.
+
+The mass of a nucleus with mass number A and atomic number Z is approximated by that of its free nucleons, `Z mₚ + (A - Z) mₙ`.
+This neglects the binding energy, so it overestimates the mass by up to about 1% (e.g., by 0.9% for ⁵⁶Fe), and it neglects the excitation energy of isomers.
+
+# Input
+- `U` [`AbstractUnitSystem`]: the unit system of the output, `UnitSys` (`Unitful` quantities) or `ɄnitSys` (S.I. values) (default `UnitSys`)
+- `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
+
+# Output
+- `Unitful.Mass`: the mass in kg, if `U` is `UnitSys`
+- `Float64`: the mass in kg, if `U` is `ɄnitSys`
+
+# Exceptions
+- `ArgumentError` if the particle is not in the catalogue of `Corpuscles.jl`, if its mass is not tabulated there (e.g., for the neutrinos and some resonances), or if it is a hypernucleus
+
+# Example
+```julia
+getMass(11) # 9.1093837139e-31 kg
+getMass(ɄnitSys, -2212) # 1.67262192595e-27
+getMass(ɄnitSys, 1000020040) # 6.69509885302e-27 (⁴He, without binding energy)
+```
+"""
+@inline getMass(U::AbstractUnitSystem, id::ParticleType) = isNucleus(id) ? getNucleusMass(U, id) : getCorpuscleMass(U, id)
+@inline getMass(id::ParticleType) = getMass(UnitSys, id)
+
+
+
+# ----------------------------------------------------------------------------------------------- #
+#
+@doc """
+	getCorpuscleMass(U, id)
+	getCorpuscleMass(id)
+
+Mass of a particle, as tabulated in the catalogue of `Corpuscles.jl`.
+This is what [`getMass`](@ref) returns for every particle other than a nucleus.
+The catalogue is queried with `abs(id)`, since particles and antiparticles have the same mass (the catalogue has no negative codes for self-conjugate particles, e.g., -22).
+
+# Input
+- `U` [`AbstractUnitSystem`]: the unit system of the output, `UnitSys` (`Unitful` quantities) or `ɄnitSys` (S.I. values) (default `UnitSys`)
+- `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
+
+# Output
+- `Unitful.Mass`: the mass in kg, if `U` is `UnitSys`
+- `Float64`: the mass in kg, if `U` is `ɄnitSys`
+
+# Exceptions
+- `ArgumentError` if the particle is not in the catalogue, or if its mass is not tabulated (`Corpuscles.jl` stores the placeholder `-1`, e.g., for the neutrinos)
+"""
+@inline getCorpuscleMass(U::AbstractUnitSystem, id::ParticleType) = begin
+	M = typeof(1.0 * u"kg")
+	m = convert(M, _getCatalogueParticle(abs(getPDGCode(id))).mass.value)::M
+	if m < zero(m)
+		throw(ArgumentError("The mass of the particle with PDG code $(getPDGCode(id)) is unknown: it is not tabulated in Corpuscles.jl."))
+	end
+	return unitifyQuantity(U, m, u"kg")
+end
+
+@inline getCorpuscleMass(id::ParticleType) = getCorpuscleMass(UnitSys, id)
+
+
+
+###################################################################################################
+#                                             energy                                              #
+###################################################################################################
+
+
+# ----------------------------------------------------------------------------------------------- #
+#
+@doc """
+	getRestEnergy(U, id)
+	getRestEnergy(id)
+
+Rest energy of a particle, `E₀ = m c²`, where `m` is its rest mass (see [`getMass`](@ref), which describes the sources and approximations) and `c` the speed of light in vacuum.
+
+# Input
+- `U` [`AbstractUnitSystem`]: the unit system of the output, `UnitSys` (`Unitful` quantities) or `ɄnitSys` (S.I. values) (default `UnitSys`)
+- `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
+
+# Output
+- `Unitful.Energy`: the rest energy in J, if `U` is `UnitSys`
+- `Float64`: the rest energy in J, if `U` is `ɄnitSys`
+
+# Exceptions
+- `ArgumentError` under the same conditions as [`getMass`](@ref)
+
+# Example
+```julia
+getRestEnergy(11) # 8.18710578796845e-14 J
+uconvert(u"MeV", getRestEnergy(11)) # 0.510998950691753 MeV
+```
+"""
+@inline getRestEnergy(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getMass(U, id) * U.c², u"J")
+@inline getRestEnergy(id::ParticleType) = getRestEnergy(UnitSys, id)
+
+
+###################################################################################################
+#                                             charge                                              #
+###################################################################################################
+
+
+# ----------------------------------------------------------------------------------------------- #
+#
+@doc """
+	getCharge(U, id)
+	getCharge(id)
+
+Electric charge of a particle, `q = z e`, where `z` is its charge number (see [`getChargeNumber`](@ref)) and `e` the elementary charge.
+The charge is given in coulombs, in both unit systems (S.I. units, not Gaussian units).
+
+# Input
+- `U` [`AbstractUnitSystem`]: the unit system of the output, `UnitSys` (`Unitful` quantities) or `ɄnitSys` (S.I. values) (default `UnitSys`)
+- `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
+
+# Output
+- `Unitful.Charge`: the charge in C, if `U` is `UnitSys`
+- `Float64`: the charge in C, if `U` is `ɄnitSys`
+
+# Exceptions
+- `ArgumentError` if the charge cannot be determined from the PDG code (see [`getChargeNumber`](@ref))
+
+# Example
+```julia
+getCharge(11) # -1.602176634e-19 C
+getCharge(ɄnitSys, 1) # -5.340588779999999e-20 (down quark, -e/3)
+```
+"""
+@inline getCharge(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getChargeNumber(id) * U.e, u"C")
+@inline getCharge(id::ParticleType) = getCharge(UnitSys, id)
+
+
+# ----------------------------------------------------------------------------------------------- #
+#
+@doc """
+	getChargeNumber(id)
+
+Charge number of a particle, `z = q / e`, i.e., its electric charge in units of the elementary charge `e` (e.g., -1 for electrons, +1 for positrons, -1/3 for down quarks, and Z for nuclei).
+It is a dimensionless, exact rational number, determined from the PDG code by `Corpuscles.jl`.
+
+# Input
+- `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
+
+# Output
+- `Rational{Int}`
+
+# Exceptions
+- `ArgumentError` if the charge cannot be determined from the PDG code
+
+# Example
+```julia
+getChargeNumber(-11) # 1//1
+getChargeNumber(2) # 2//3
+getChargeNumber(1000260560) # 26//1
+```
+"""
+@inline getChargeNumber(id::ParticleType) = begin
+	threeCharge = Corpuscles.threecharge(getPDGCode(id))
+	if isnothing(threeCharge)
+		throw(ArgumentError("The charge of the particle with PDG code $(getPDGCode(id)) cannot be determined from its code."))
+	end
+	return Int(threeCharge) // 3
+end
+
+@inline getChargeNumber(::AbstractUnitSystem, id::ParticleType) = getChargeNumber(id)
+
+
+###################################################################################################
+#                                              spin                                               #
+###################################################################################################
+
+
+# ----------------------------------------------------------------------------------------------- #
+#
+@doc """
+	getSpin(U, id)
+	getSpin(id)
+
+Spin of a particle, `J ħ`, where `J` is its spin quantum number (see [`getSpinNumber`](@ref)) and `ħ` the reduced Planck constant.
+This is the largest projection of the spin on a quantisation axis; the magnitude of the spin angular momentum is `√(J (J + 1)) ħ` instead.
+
+# Input
+- `U` [`AbstractUnitSystem`]: the unit system of the output, `UnitSys` (`Unitful` quantities) or `ɄnitSys` (S.I. values) (default `UnitSys`)
+- `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
+
+# Output
+- `Unitful.Quantity`: the spin in J s, if `U` is `UnitSys`
+- `Float64`: the spin in J s, if `U` is `ɄnitSys`
+
+# Exceptions
+- `ArgumentError` if the spin is unknown (see [`getSpinNumber`](@ref))
+
+# Example
+```julia
+getSpin(11) # 5.272859088230782e-35 J s
+getSpin(ɄnitSys, 22) # 1.0545718176461565e-34
+```
+"""
+@inline getSpin(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getSpinNumber(id) * U.ħ, u"J * s")
+@inline getSpin(id::ParticleType) = getSpin(UnitSys, id)
+
+
+# ----------------------------------------------------------------------------------------------- #
+#
+@doc """
+	getSpinNumber(id)
+
+Spin quantum number `J` of a particle, i.e., its spin in units of the reduced Planck constant ħ (e.g., 1/2 for electrons, 1 for photons, and 0 for the Higgs boson).
+For hadrons, this is the total angular momentum in the rest frame, which includes the orbital angular momentum of the constituents.
+It is determined from the PDG code by `Corpuscles.jl`, complemented by the spins of the Higgs boson (0), the graviton (2), and the axion-like particle (0, see [`isALP`](@ref)).
+
+# Input
+- `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
+
+# Output
+- `Rational{Int}`
+
+# Exceptions
+- `ArgumentError` if the spin is unknown; this is the case for nuclei other than the proton and the neutron, since their ground-state spins are not encoded in their PDG codes (see [`isFermion`](@ref) for their statistics)
+"""
+function getSpinNumber(id::ParticleType)
+	id0 = abs(getPDGCode(id))
+
+	# not defined in PDG?
+	isALP(id0) && return 0 // 1
+	isGraviton(id0) && return 2 // 1
+	isHiggs(id0) && return 0 // 1
+
+	spinMultiplicity = Corpuscles.jspin(id0)
+	if isnothing(spinMultiplicity)
+		throw(ArgumentError("The spin of the particle with PDG code $(getPDGCode(id)) is unknown: it is not determined by its code."))
+	end
+
+	return (Int(spinMultiplicity) - 1) // 2
+end
+
+@inline getSpinNumber(::AbstractUnitSystem, id::ParticleType) = getSpinNumber(getPDGCode(id))
+
+
+
+###################################################################################################
+#                                             helpers                                             #
+###################################################################################################
+
+
+@doc """
+	getCorpuscleName(id)
+
+Get the TeX name of a particle in the catalogue of `Corpuscles.jl`, without delimiters.
+For nuclei, this is the name of the corresponding nucleon (proton or neutron), since `Corpuscles.jl` does not include nuclei in its catalogue.
+For antinuclei, the name of the corresponding nucleon is returned, without overline.
+"""
+@inline getCorpuscleName(id::ParticleType) = _getCatalogueParticle(getPDGCode(id)).latex
+
+
+@doc """
+	_getCatalogueParticle(id)
+
+The `Particle` with PDG code `id` in the catalogue of `Corpuscles.jl`.
+Throw an `ArgumentError` (instead of the `KeyError` of `Corpuscles.jl`) if it is not in the catalogue.
+"""
+function _getCatalogueParticle(id::Integer)
+	return try
+		Particle(id)
+	catch exception
+		exception isa KeyError || rethrow()
+		throw(ArgumentError("The particle with PDG code $id is not in the catalogue of Corpuscles.jl."))
+	end
+end
+
+
+# ----------------------------------------------------------------------------------------------- #
