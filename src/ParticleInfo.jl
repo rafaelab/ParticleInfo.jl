@@ -17,6 +17,7 @@ import UnitToggler:
 
 include("units.jl")
 include("types.jl")
+include("catalogue.jl")
 include("nucleus.jl")
 include("utils.jl")
 include("properties.jl")
