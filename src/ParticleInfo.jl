@@ -7,11 +7,9 @@ using Unitful
 using UnitToggler
 
 import Corpuscles
-
 import Corpuscles:
 	Particle,
 	PDGID
-
 import UnitToggler:
 	AbstractUnitSystem,
 	unitifyQuantity
