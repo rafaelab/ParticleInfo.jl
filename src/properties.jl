@@ -90,6 +90,7 @@ getMass(ɄnitSys, 1000020040) # 6.69509885302e-27 (⁴He, without binding energy
 Mass of a particle, as tabulated in the catalogue of `Corpuscles.jl`.
 This is what [`getMass`](@ref) returns for every particle other than a nucleus.
 The catalogue is queried with `abs(id)`, since particles and antiparticles have the same mass (the catalogue has no negative codes for self-conjugate particles, e.g., -22).
+The masses of the catalogue are converted to kg once, when the package is precompiled, and then looked up by code; after `Corpuscles.use_catalog_file`, they are read from the new catalogue at every call instead, which is slower.
 
 # Input
 - `U` [`AbstractUnitSystem`]: the unit system of the output, `UnitSys` (`Unitful` quantities) or `ɄnitSys` (S.I. values) (default `UnitSys`)
@@ -103,8 +104,7 @@ The catalogue is queried with `abs(id)`, since particles and antiparticles have 
 - `ArgumentError` if the particle is not in the catalogue, or if its mass is not tabulated (`Corpuscles.jl` stores the placeholder `-1`, e.g., for the neutrinos)
 """
 @inline getCorpuscleMass(U::AbstractUnitSystem, id::ParticleType) = begin
-	M = typeof(1.0 * u"kg")
-	m = convert(M, _getCatalogueParticle(abs(getPDGCode(id))).mass.value)::M
+	m = _getCatalogueMass(abs(getPDGCode(id))) * u"kg"
 
 	if m < zero(m)
 		throw(ArgumentError("The mass of the particle with PDG code $(getPDGCode(id)) is unknown: it is not tabulated in Corpuscles.jl."))
@@ -211,7 +211,7 @@ getChargeNumber(1000260560) # 26//1
 ```
 """
 @inline getChargeNumber(id::ParticleType) = begin
-	threeCharge = Corpuscles.threecharge(getPDGCode(id))
+	threeCharge = _getThreeCharge(getPDGCode(id))
 	if isnothing(threeCharge)
 		throw(ArgumentError("The charge of the particle with PDG code $(getPDGCode(id)) cannot be determined from its code."))
 	end
@@ -219,6 +219,21 @@ getChargeNumber(1000260560) # 26//1
 end
 
 @inline getChargeNumber(::AbstractUnitSystem, id::ParticleType) = getChargeNumber(id)
+
+
+@doc """
+	_getThreeCharge(code)
+
+Three times the charge number of the particle with PDG code `code`, as an `Int`, or `nothing` if it cannot be determined from the code.
+It has the value of `Corpuscles.threecharge(code)`, without its allocations: for nuclei (see [`isNucleus`](@ref)), it is `3 Z`, from the digits of the code (see [`_getNucleusAZ`](@ref)); for the codes of the catalogue of `Corpuscles.jl`, it is read from [`_catalogueThreeCharges`](@ref); any other code is passed to `Corpuscles.threecharge`.
+"""
+@inline _getThreeCharge(code::Integer) = begin
+	_isNucleusCode(code) && return 3 * last(_getNucleusAZ(code))
+	threeCharge = get(_catalogueThreeCharges, code, nothing)
+	isnothing(threeCharge) || return threeCharge
+	threeCharge = Corpuscles.threecharge(code)
+	return isnothing(threeCharge) ? nothing : Int(threeCharge)::Int
+end
 
 
 ###################################################################################################

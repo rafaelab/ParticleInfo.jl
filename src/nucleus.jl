@@ -160,7 +160,7 @@ Kernel of [`getNucleusMass`](@ref), without the checks.
 `abs(Z)` is used since `Z` is negative for antinuclei.
 """
 @inline _getNucleusMass(U::AbstractUnitSystem, id::ParticleType) = begin
-	A, Z = getNucleusAZ(id)
+	A, Z = _getNucleusAZ(getPDGCode(id))
 	return abs(Z) * getCorpuscleMass(U, 2212) + (A - abs(Z)) * getCorpuscleMass(U, 2112)
 end
 
@@ -211,6 +211,22 @@ Throw an `ArgumentError` if `id` is a hypernucleus (see [`isHypernucleus`](@ref)
 @inline _checkIsHypernucleus(id::ParticleType) = begin
 	isHypernucleus(id) && throw(ArgumentError("Hypernuclei are not supported, but the PDG code $(getPDGCode(id)) is a hypernucleus."))
 	return nothing
+end
+
+
+@doc """
+	_getNucleusAZ(code)
+
+Mass number `A` and atomic number `Z` (negative for antinuclei) of the nucleus with PDG code `code`, as a `Tuple{Int, Int}`.
+They have the values of [`getNucleusAZ`](@ref), i.e., of `Corpuscles.A` and `Corpuscles.Z`, but are computed from the digits of the code `±10LZZZAAAI` without building a `PDGID` (whose constructor allocates), and are always of type `Int`.
+The (anti)proton and the (anti)neutron with their baryon-style codes (±2212 and ±2112) are included.
+The code must be that of a nucleus (see [`isNucleus`](@ref)); this is not checked.
+"""
+@inline _getNucleusAZ(code::Integer) = begin
+	codeAbsolute = abs(Int(code))
+	codeAbsolute == 2212 && return (1, Int(sign(code)))
+	codeAbsolute == 2112 && return (1, 0)
+	return ((codeAbsolute ÷ 10) % 1000, ((codeAbsolute ÷ 10_000) % 1000) * Int(sign(code)))
 end
 
 

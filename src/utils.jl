@@ -121,7 +121,24 @@ end
 @inline isNucleon(id::ParticleType) = isProton(id) || isNeutron(id)
 
 @doc _generateIsParticleDocString(:isNucleus, "nucleus or antinucleus"; extraInfo = "Following `Corpuscles.jl`, the proton and the neutron are nuclei, also with their baryon-style codes (2212 and 2112).")
-@inline isNucleus(id::ParticleType) = Corpuscles.isnucleus(getPDGCode(id))
+@inline isNucleus(id::ParticleType) = _isNucleusCode(getPDGCode(id))
+
+
+@doc """
+	_isNucleusCode(code)
+
+Kernel of [`isNucleus`](@ref), equivalent to `Corpuscles.isnucleus(code)`, but computed from the digits of the PDG code without building a `PDGID` (whose constructor allocates).
+The codes of nuclei have ten digits, `±10LZZZAAAI`: the two leading digits are 1 and 0 (`10⁹ ≤ |code| < 1.1 × 10⁹`), and the mass number `A` cannot be smaller than the atomic number `Z`.
+Hypernuclei (`L ≠ 0`) are included, and so are the baryon-style codes of the proton and the neutron (±2212 and ±2112).
+As in `Corpuscles.jl`, which stores PDG codes as `Int32`, a code outside the range of `Int32` raises an `InexactError`.
+"""
+@inline _isNucleusCode(code::Integer) = begin
+	codeAbsolute = abs(Int(Int32(code)))
+	(codeAbsolute == 2112 || codeAbsolute == 2212) && return true
+	codeAbsolute ÷ 100_000_000 == 10 || return false
+	return (codeAbsolute ÷ 10) % 1000 ≥ (codeAbsolute ÷ 10_000) % 1000
+end
+
 
 @doc _generateIsParticleDocString(:isALP, "axion-like particle"; extraInfo = "This is a custom definition for ALPs, as a scalar dark-matter particle (PDG code 51).")
 @inline isALP(id::ParticleType) = getPDGCode(id) == 51
