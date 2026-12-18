@@ -1,6 +1,6 @@
 name = "ParticleInfo"
 uuid = "58495147-0823-4ea8-a373-0ee077162094"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["Rafael Alves Batista <rafaelab@users.noreply.github.com>"]
 
 [deps]
