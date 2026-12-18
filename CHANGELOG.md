@@ -1,6 +1,14 @@
 # Change Log
 
 
+## [current]
+
+### Performance
+
+- `getMass`, `getCorpuscleMass`, `getRestEnergy`, `getCharge`, `getChargeNumber`, `getNucleusMass`, `isNucleus`, and `isHypernucleus` no longer allocate with PDG codes, `PDGID`, or `Particle` inputs, in both unit systems, and are 10 to 30 times faster (e.g., `getRestEnergy(ɄnitSys, 11)`: 230 ns and 304 B before, 13 ns and 0 B after).
+- The masses (in kg) and the charges of the particles of the catalogue of `Corpuscles.jl` are tabulated once, when the package is precompiled, as `Corpuscles.jl` does with its catalogue; nuclei and `isNucleus` are decoded from the digits of the PDG code. The values, their types, and the exceptions are unchanged, bit for bit, for the whole catalogue.
+- After `Corpuscles.use_catalog_file`, the masses are read from the new catalogue at every call, as before, but without the speed-up.
+
 ## 0.1.0 (unreleased)
 
 First version.

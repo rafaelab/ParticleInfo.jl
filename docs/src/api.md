@@ -94,4 +94,13 @@ _getNucleusMass
 _checkIsNucleus
 _checkIsHypernucleus
 _getCatalogueParticle
+_getNucleusAZ
+_isNucleusCode
+_getThreeCharge
+_catalogueSource
+_catalogueMasses
+_catalogueThreeCharges
+_getCatalogueParticleMass
+_getCatalogueMass
+_isCatalogueCurrent
 ```
