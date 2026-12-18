@@ -161,3 +161,63 @@ end
 
 
 # ----------------------------------------------------------------------------------------------- #
+#
+@testset "properties: allocations" begin
+	for U ∈ (ɄnitSys, UnitSys), id ∈ (11, -11, 2212, 1000260560, -1000020040, Int32(11), PDGID(11), Particle(11), PDGID(1000260560))
+		@test _measureAllocated(getMass, U, id) == 0
+		@test _measureAllocated(getRestEnergy, U, id) == 0
+		@test _measureAllocated(getCharge, U, id) == 0
+		@test _measureAllocated(getChargeNumber, id) == 0
+	end
+	for U ∈ (ɄnitSys, UnitSys), id ∈ (11, -2212, 2112, PDGID(13), Particle(-11))
+		@test _measureAllocated(getCorpuscleMass, U, id) == 0
+	end
+	for U ∈ (ɄnitSys, UnitSys), id ∈ (2212, 1000020040, -1000260560)
+		@test _measureAllocated(getNucleusMass, U, id) == 0
+	end
+end
+
+
+@testset "properties: type stability" begin
+	for id ∈ (11, -11, 22, 2212, 1000260560, -1000020040, Int32(11), PDGID(11), Particle(11), PDGID(1000260560))
+		@test @inferred(getMass(ɄnitSys, id)) isa Float64
+		@test @inferred(getMass(UnitSys, id)) isa typeof(1.0 * u"kg")
+		@test @inferred(getRestEnergy(ɄnitSys, id)) isa Float64
+		@test @inferred(getRestEnergy(UnitSys, id)) isa typeof(1.0 * u"J")
+		@test @inferred(getCharge(ɄnitSys, id)) isa Float64
+		@test @inferred(getCharge(UnitSys, id)) isa typeof(1.0 * u"C")
+		@test @inferred(getChargeNumber(id)) isa Rational{Int}
+		@test @inferred(getChargeNumber(UnitSys, id)) isa Rational{Int}
+	end
+	for id ∈ (11, -2212, PDGID(13), Particle(-11))
+		@test @inferred(getCorpuscleMass(ɄnitSys, id)) isa Float64
+		@test @inferred(getCorpuscleMass(UnitSys, id)) isa typeof(1.0 * u"kg")
+	end
+	@test @inferred(getNucleusMass(UnitSys, 1000260560)) isa typeof(1.0 * u"kg")
+end
+
+
+@testset "properties: exceptions (unknown codes)" begin
+	for U ∈ (ɄnitSys, UnitSys)
+		# not in the catalogue of Corpuscles.jl (graviton, ALP, a code that is not assigned)
+		for code ∈ (39, 51, 9999999)
+			@test_throws ArgumentError getMass(U, code)
+			@test_throws ArgumentError getRestEnergy(U, code)
+		end
+		@test_throws ArgumentError getCorpuscleMass(U, 1000020040)
+
+		# mass not tabulated (placeholder -1 MeV/c² in the catalogue), also for antiparticles
+		@test_throws ArgumentError getRestEnergy(U, -12)
+		@test_throws ArgumentError getCorpuscleMass(U, 14)
+
+		# Corpuscles.jl stores PDG codes as Int32
+		@test_throws InexactError getMass(U, 3_000_000_000)
+		@test_throws InexactError getRestEnergy(U, -3_000_000_000)
+		@test_throws InexactError getCharge(U, 3_000_000_000)
+	end
+	@test_throws ArgumentError getChargeNumber(4110000)
+	@test_throws InexactError getChargeNumber(2_147_483_648)
+end
+
+
+# ----------------------------------------------------------------------------------------------- #

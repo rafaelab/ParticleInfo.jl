@@ -26,6 +26,19 @@ end
 	@test isNucleon(2212) && isNucleon(1000000010) && ! isNucleon(1000020040)
 	@test isNucleus(1000020040) && isNucleus(-1000020040) && isNucleus(2212)
 	@test ! isNucleus(11)
+	@test isNucleus(1010010030) && isHypernucleus(1010010030) && ! isHypernucleus(1000020040)
+	@test ! isNucleus(1000020010) && ! isNucleus(1100020040) && ! isNucleus(999999999)
+
+	# Corpuscles.jl stores PDG codes as Int32
+	@test_throws InexactError isNucleus(3_000_000_000)
+	@test_throws InexactError isNucleus(-3_000_000_000)
+
+	for id ∈ (11, 2212, 1000260560, -1000020040, Int32(11), PDGID(1000020040), Particle(-11))
+		@test @inferred(isNucleus(id)) isa Bool
+		@test @inferred(isHypernucleus(id)) isa Bool
+		@test _measureAllocated(isNucleus, id) == 0
+		@test _measureAllocated(isHypernucleus, id) == 0
+	end
 end
 
 
