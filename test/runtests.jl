@@ -18,10 +18,19 @@ import ParticleInfo:
 	getUnitSystemModule
 
 
+# This solves issue #1 (https://github.com/rafaelab/ParticleInfo.jl/issues/1)
 # `@allocated` after a warm-up call, inside a function, since globals allocate
-_measureAllocated(f::F, args...) where {F} = begin
-	f(args...)
-	return @allocated f(args...)
+@static if VERSION < v"1.12"
+	# `Vararg{Any, N}` forces specialisation on the arity: with a bare `args...`, Julia ≤ 1.11 compiles `f(args...)` as a dynamic call and counts the boxed result (16 B)
+	_measureAllocated(f::F, args::Vararg{Any, N}) where {F, N} = begin
+		f(args...)
+		return @allocated f(args...)
+	end
+else
+	_measureAllocated(f::F, args...) where {F} = begin
+		f(args...)
+		return @allocated f(args...)
+	end
 end
 
 
