@@ -147,7 +147,7 @@ getRestEnergy(11) # 8.18710578796845e-14 J
 uconvert(u"MeV", getRestEnergy(11)) # 0.510998950691753 MeV
 ```
 """
-@inline getRestEnergy(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getMass(U, id) * U.c², u"J")
+@inline getRestEnergy(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getMass(U, id) * getUnitSystemModule(U).c², u"J")
 @inline getRestEnergy(id::ParticleType) = getRestEnergy(UnitSys, id)
 
 
@@ -182,7 +182,7 @@ getCharge(11) # -1.602176634e-19 C
 getCharge(ɄnitSys, 1) # -5.340588779999999e-20 (down quark, -e/3)
 ```
 """
-@inline getCharge(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getChargeNumber(id) * U.e, u"C")
+@inline getCharge(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getChargeNumber(id) * getUnitSystemModule(U).e, u"C")
 @inline getCharge(id::ParticleType) = getCharge(UnitSys, id)
 
 
@@ -228,9 +228,15 @@ Three times the charge number of the particle with PDG code `code`, as an `Int`,
 It has the value of `Corpuscles.threecharge(code)`, without its allocations: for nuclei (see [`isNucleus`](@ref)), it is `3 Z`, from the digits of the code (see [`_getNucleusAZ`](@ref)); for the codes of the catalogue of `Corpuscles.jl`, it is read from [`_catalogueThreeCharges`](@ref); any other code is passed to `Corpuscles.threecharge`.
 """
 @inline _getThreeCharge(code::Integer) = begin
-	_isNucleusCode(code) && return 3 * last(_getNucleusAZ(code))
+	if _isNucleusCode(code)
+		return 3 * last(_getNucleusAZ(code))
+	end
+	
 	threeCharge = get(_catalogueThreeCharges, code, nothing)
-	isnothing(threeCharge) || return threeCharge
+	if ! isnothing(threeCharge)
+		return threeCharge
+	end
+
 	threeCharge = Corpuscles.threecharge(code)
 	return isnothing(threeCharge) ? nothing : Int(threeCharge)::Int
 end
@@ -267,7 +273,7 @@ getSpin(11) # 5.272859088230782e-35 J s
 getSpin(ɄnitSys, 22) # 1.0545718176461565e-34
 ```
 """
-@inline getSpin(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getSpinNumber(id) * U.ħ, u"J * s")
+@inline getSpin(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getSpinNumber(id) * getUnitSystemModule(U).ħ, u"J * s")
 @inline getSpin(id::ParticleType) = getSpin(UnitSys, id)
 
 
@@ -292,7 +298,7 @@ It is determined from the PDG code by `Corpuscles.jl`, complemented by the spins
 function getSpinNumber(id::ParticleType)
 	id0 = abs(getPDGCode(id))
 
-	# not defined in PDG?
+	# not defined in PDG
 	isALP(id0) && return 0 // 1
 	isGraviton(id0) && return 2 // 1
 	isHiggs(id0) && return 0 // 1

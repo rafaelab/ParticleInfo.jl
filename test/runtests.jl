@@ -14,7 +14,8 @@ import ParticleInfo:
 	getNucleusName,
 	doesElementExist,
 	createNucleusString,
-	getCorpuscleMass
+	getCorpuscleMass,
+	getUnitSystemModule
 
 
 # `@allocated` after a warm-up call, inside a function, since globals allocate

@@ -31,7 +31,7 @@ end
 	end
 	@test getMass(ɄnitSys, 2212) == getCorpuscleMass(ɄnitSys, 2212)
 	@test getMass(ɄnitSys, 2112) == getCorpuscleMass(ɄnitSys, 2112)
-	@test isapprox(getMass(ɄnitSys, 11), ɄnitSys.mₑ; rtol = 1e-9)
+	@test isapprox(getMass(ɄnitSys, 11), getUnitSystemModule(ɄnitSys).mₑ; rtol = 1e-9)
 	@test getMass(11) == getMass(UnitSys, 11)
 	@test getMass(UnitSys, 11) isa Unitful.Mass
 	@test getMass(ɄnitSys, 11) isa Float64
@@ -70,7 +70,7 @@ end
 @testset "properties: getCorpuscleMass" begin
 	@test isapprox(ustrip(u"MeV", uconvert(u"MeV", getCorpuscleMass(UnitSys, 321) * Unitful.c0^2)), 493.677; rtol = 1e-10)
 	@test isapprox(ustrip(u"kg", getCorpuscleMass(321)), getCorpuscleMass(ɄnitSys, -321); rtol = 1e-14)
-	@test isapprox(getCorpuscleMass(ɄnitSys, 11), ɄnitSys.mₑ; rtol = 1e-9)
+	@test isapprox(getCorpuscleMass(ɄnitSys, 11), getUnitSystemModule(ɄnitSys).mₑ; rtol = 1e-9)
 	@test @inferred(getCorpuscleMass(ɄnitSys, 321)) isa Float64
 	@test_throws ArgumentError getCorpuscleMass(ɄnitSys, 12)
 	@test_throws ArgumentError getCorpuscleMass(ɄnitSys, 39)
@@ -92,7 +92,7 @@ end
 	@test isapprox(ustrip(u"MeV", getRestEnergy(11)), 0.51099895069; rtol = 1e-10)
 	@test isapprox(ustrip(u"MeV", getRestEnergy(2212)), 938.27208943; rtol = 1e-10)
 	@test unit(getRestEnergy(UnitSys, 11)) == u"J"
-	@test getRestEnergy(ɄnitSys, 11) == getMass(ɄnitSys, 11) * ɄnitSys.c²
+	@test getRestEnergy(ɄnitSys, 11) == getMass(ɄnitSys, 11) * getUnitSystemModule(ɄnitSys).c²
 	@test isapprox(ustrip(u"J", getRestEnergy(UnitSys, 13)), getRestEnergy(ɄnitSys, 13); rtol = 1e-14)
 	@test iszero(getRestEnergy(ɄnitSys, 22))
 	@test @inferred(getRestEnergy(ɄnitSys, 11)) isa Float64
@@ -117,12 +117,12 @@ end
 
 
 @testset "properties: getCharge" begin
-	@test getCharge(ɄnitSys, -11) == ɄnitSys.e
-	@test getCharge(ɄnitSys, 11) == - ɄnitSys.e
-	@test isapprox(getCharge(ɄnitSys, 1), - ɄnitSys.e / 3; rtol = 1e-15)
+	@test getCharge(ɄnitSys, -11) == getUnitSystemModule(ɄnitSys).e
+	@test getCharge(ɄnitSys, 11) == - getUnitSystemModule(ɄnitSys).e
+	@test isapprox(getCharge(ɄnitSys, 1), - getUnitSystemModule(ɄnitSys).e / 3; rtol = 1e-15)
 	@test getCharge(11) == getCharge(UnitSys, 11)
 	@test unit(getCharge(UnitSys, 11)) == u"C"
-	@test isapprox(ustrip(u"C", getCharge(UnitSys, 1000260560)), 26 * ɄnitSys.e; rtol = 1e-15)
+	@test isapprox(ustrip(u"C", getCharge(UnitSys, 1000260560)), 26 * getUnitSystemModule(ɄnitSys).e; rtol = 1e-15)
 	@test iszero(getCharge(ɄnitSys, 22))
 	@test @inferred(getCharge(ɄnitSys, 11)) isa Float64
 	@test_throws ArgumentError getCharge(ɄnitSys, 4110000)
@@ -149,12 +149,12 @@ end
 
 
 @testset "properties: getSpin" begin
-	@test getSpin(ɄnitSys, 11) == ɄnitSys.ħ / 2
-	@test getSpin(ɄnitSys, 22) == ɄnitSys.ħ
+	@test getSpin(ɄnitSys, 11) == getUnitSystemModule(ɄnitSys).ħ / 2
+	@test getSpin(ɄnitSys, 22) == getUnitSystemModule(ɄnitSys).ħ
 	@test iszero(getSpin(ɄnitSys, 25))
 	@test getSpin(11) == getSpin(UnitSys, 11)
 	@test dimension(getSpin(UnitSys, 11)) == dimension(u"J * s")
-	@test isapprox(ustrip(u"J * s", getSpin(UnitSys, 2214)), 3 * ɄnitSys.ħ / 2; rtol = 1e-15)
+	@test isapprox(ustrip(u"J * s", getSpin(UnitSys, 2214)), 3 * getUnitSystemModule(ɄnitSys).ħ / 2; rtol = 1e-15)
 	@test @inferred(getSpin(ɄnitSys, 11)) isa Float64
 	@test_throws ArgumentError getSpin(UnitSys, 1000260560)
 end

@@ -10,7 +10,7 @@ public
 
 Unitless system of `UnitToggler.jl` (an instance of `UnitlessSystem`).
 Passed as the first argument of a function returning a dimensional quantity, it selects plain numbers, which are always S.I. values (never natural units).
-Its properties are the unitless constants of `Cosmonstants.jl` (e.g., `ɄnitSys.mₑ`, in kg).
+Its constants are the unitless constants of `Cosmonstants.jl`, read with `getUnitSystemModule` (e.g., `getUnitSystemModule(ɄnitSys).mₑ`, in kg).
 """
 const ɄnitSys = UnitlessSystem()
 
@@ -22,7 +22,7 @@ const ɄnitSys = UnitlessSystem()
 
 Unitful system of `UnitToggler.jl` (an instance of `UnitfullSystem`).
 Passed as the first argument of a function returning a dimensional quantity, it selects `Unitful` quantities; this is the default.
-Its properties are the unitful constants of `Cosmonstants.jl` (e.g., `UnitSys.mₑ`).
+Its constants are the unitful constants of `Cosmonstants.jl`, read with `getUnitSystemModule` (e.g., `getUnitSystemModule(UnitSys).mₑ`).
 """
 const UnitSys = UnitfullSystem()
 

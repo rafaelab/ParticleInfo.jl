@@ -9,11 +9,11 @@ _referenceMass(U, code) = begin
 	return abs(Z) * _referenceCorpuscleMass(U, 2212) + (A - abs(Z)) * _referenceCorpuscleMass(U, 2112)
 end
 
-_referenceRestEnergy(U, code) = ParticleInfo.unitifyQuantity(U, _referenceMass(U, code) * U.c², u"J")
+_referenceRestEnergy(U, code) = ParticleInfo.unitifyQuantity(U, _referenceMass(U, code) * getUnitSystemModule(U).c², u"J")
 
 _referenceChargeNumber(code) = Int(Corpuscles.threecharge(code)) // 3
 
-_referenceCharge(U, code) = ParticleInfo.unitifyQuantity(U, _referenceChargeNumber(code) * U.e, u"C")
+_referenceCharge(U, code) = ParticleInfo.unitifyQuantity(U, _referenceChargeNumber(code) * getUnitSystemModule(U).e, u"C")
 
 
 # codes of the catalogue, of a sample of nuclei (¹H, ²H, ⁴He, ⁵⁶Fe, ²⁰⁸Pb, ²³⁸U, the neutron, antinuclei), and of a grid over all digits of nuclear codes

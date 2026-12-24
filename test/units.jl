@@ -4,8 +4,8 @@
 	@test ɄnitSys === ParticleInfo.UnitlessSystem()
 	@test UnitSys === ParticleInfo.UnitfullSystem()
 	@test ɄnitSys isa ParticleInfo.AbstractUnitSystem && UnitSys isa ParticleInfo.AbstractUnitSystem
-	@test ɄnitSys.mₑ isa Float64
-	@test isapprox(ustrip(u"kg", UnitSys.mₑ), ɄnitSys.mₑ; rtol = 1e-15)
+	@test getUnitSystemModule(ɄnitSys).mₑ isa Float64
+	@test isapprox(ustrip(u"kg", getUnitSystemModule(UnitSys).mₑ), getUnitSystemModule(ɄnitSys).mₑ; rtol = 1e-15)
 end
 
 
