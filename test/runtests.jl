@@ -7,6 +7,10 @@ import Corpuscles:
 	Particle,
 	PDGID
 
+import Cosmonstants
+import Cosmonstants:
+	getUnitSystemModule
+
 import ParticleInfo:
 	ɄnitSys,
 	UnitSys,
@@ -14,8 +18,7 @@ import ParticleInfo:
 	getNucleusName,
 	doesElementExist,
 	createNucleusString,
-	getCorpuscleMass,
-	getUnitSystemModule
+	getCorpuscleMass
 
 
 # This solves issue #1 (https://github.com/rafaelab/ParticleInfo.jl/issues/1)

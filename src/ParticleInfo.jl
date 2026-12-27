@@ -10,8 +10,6 @@ import Corpuscles
 import Corpuscles:
 	Particle,
 	PDGID
-import Cosmonstants:
-	getUnitSystemModule
 import UnitToggler:
 	AbstractUnitSystem,
 	unitifyQuantity

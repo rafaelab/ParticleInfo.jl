@@ -40,6 +40,7 @@ Pkg.add(url = "https://github.com/rafaelab/ParticleInfo.jl")
 using ParticleInfo
 import ParticleInfo: ɄnitSys, UnitSys
 ```
+They are identical to those of `Cosmonstants.jl`, whose constants are available as their properties: `ɄnitSys.mₑ` is the electron mass as a plain number (in kg), and `UnitSys.mₑ` the same as a `Unitful` quantity.
 
 
 ## Quick start
@@ -54,6 +55,10 @@ getMass(11)
 
 ```@example index
 getMass(ɄnitSys, 11)
+```
+
+```@example index
+getRestEnergy(ɄnitSys, 11) == getMass(ɄnitSys, 11) * ɄnitSys.c²
 ```
 
 ```@example index

@@ -4,8 +4,20 @@
 	@test ɄnitSys === ParticleInfo.UnitlessSystem()
 	@test UnitSys === ParticleInfo.UnitfullSystem()
 	@test ɄnitSys isa ParticleInfo.AbstractUnitSystem && UnitSys isa ParticleInfo.AbstractUnitSystem
-	@test getUnitSystemModule(ɄnitSys).mₑ isa Float64
-	@test isapprox(ustrip(u"kg", getUnitSystemModule(UnitSys).mₑ), getUnitSystemModule(ɄnitSys).mₑ; rtol = 1e-15)
+	@test ɄnitSys === Cosmonstants.ɄnitSys && UnitSys === Cosmonstants.UnitSys
+end
+
+
+# ----------------------------------------------------------------------------------------------- #
+#
+@testset "units: constants as properties of the unit systems" begin
+	@test ɄnitSys.mₑ isa Float64
+	@test isapprox(ustrip(u"kg", UnitSys.mₑ), ɄnitSys.mₑ; rtol = 1e-15)
+	for U ∈ (ɄnitSys, UnitSys)
+		@test U.c² === getUnitSystemModule(U).c²
+		@test U.e === getUnitSystemModule(U).e
+		@test U.ħ === getUnitSystemModule(U).ħ
+	end
 end
 
 

@@ -147,7 +147,7 @@ getRestEnergy(11) # 8.18710578796845e-14 J
 uconvert(u"MeV", getRestEnergy(11)) # 0.510998950691753 MeV
 ```
 """
-@inline getRestEnergy(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getMass(U, id) * getUnitSystemModule(U).c², u"J")
+@inline getRestEnergy(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getMass(U, id) * U.c², u"J")
 @inline getRestEnergy(id::ParticleType) = getRestEnergy(UnitSys, id)
 
 
@@ -182,7 +182,7 @@ getCharge(11) # -1.602176634e-19 C
 getCharge(ɄnitSys, 1) # -5.340588779999999e-20 (down quark, -e/3)
 ```
 """
-@inline getCharge(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getChargeNumber(id) * getUnitSystemModule(U).e, u"C")
+@inline getCharge(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getChargeNumber(id) * U.e, u"C")
 @inline getCharge(id::ParticleType) = getCharge(UnitSys, id)
 
 
@@ -273,7 +273,7 @@ getSpin(11) # 5.272859088230782e-35 J s
 getSpin(ɄnitSys, 22) # 1.0545718176461565e-34
 ```
 """
-@inline getSpin(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getSpinNumber(id) * getUnitSystemModule(U).ħ, u"J * s")
+@inline getSpin(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getSpinNumber(id) * U.ħ, u"J * s")
 @inline getSpin(id::ParticleType) = getSpin(UnitSys, id)
 
 
