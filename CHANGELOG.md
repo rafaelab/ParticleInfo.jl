@@ -1,6 +1,21 @@
 # Change Log
 
 
+
+---
+## 0.3.1 - 2026-12-27
+
+### Dependencies
+
+- Requires `UnitToggler.jl` 0.4 and `Cosmonstants.jl` 1.5.2; `UnitToggler.jl` 0.3 is no longer supported.
+
+### Unit systems
+
+- The constants of `Cosmonstants.jl` are again properties of `ɄnitSys` and `UnitSys`, since `Cosmonstants.jl` 1.5.2 restored that shorthand: `ɄnitSys.mₑ` is `getUnitSystemModule(ɄnitSys).mₑ`, which still works. `getRestEnergy`, `getCharge`, and `getSpin` read `c²`, `e`, and `ħ` in this way; their values, types, and allocations are unchanged.
+- `ɄnitSys` and `UnitSys` are still defined, and public, in this package; `UnitToggler.jl` 0.4 no longer defines constants of these names.
+
+
+---
 ## 0.3.0 - 2026-12-24
 
 ### Dependencies
