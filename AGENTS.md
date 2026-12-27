@@ -24,7 +24,7 @@ julia --project=docs --startup-file=no -e 'using Pkg; Pkg.instantiate(); include
 
 ## Architecture
 
-- `units.jl`: the package's own constants `ɄnitSys = UnitlessSystem()` and `UnitSys = UnitfullSystem()` (public).
+- `units.jl`: the package's own constants `ɄnitSys = UnitlessSystem()` and `UnitSys = UnitfullSystem()` (public); UnitToggler.jl 0.4 no longer defines these names, and those of Cosmonstants.jl are the same singletons.
 - `types.jl`: `ParticleType`.
 - `catalogue.jl`: lookup tables of masses (kg, `Float64`) and three-charges, built from the catalogue of Corpuscles.jl when the package is precompiled; `_isCatalogueCurrent()` detects `Corpuscles.use_catalog_file`, after which the masses are read from the new catalogue at every call (correct, but slower).
 - `nucleus.jl`: nuclei decoded from the digits of their PDG codes (`±10LZZZAAAI`); nuclear masses are the sum of the free-nucleon masses (binding energy neglected).
@@ -40,11 +40,11 @@ Plain numbers are S.I. values (kg, J, C, J s), never natural units or `c = 1`.
 Because the inputs carry no units, the unit system of the **output** is an explicit first argument, and the unitful system is the default:
 
 ```julia
-@inline getCharge(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getChargeNumber(id) * getUnitSystemModule(U).e, u"C")
+@inline getCharge(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getChargeNumber(id) * U.e, u"C")
 @inline getCharge(id::ParticleType) = getCharge(UnitSys, id)
 ```
 
-- Read constants with `getUnitSystemModule(U).name` (from Cosmonstants.jl). `U.name` no longer works: Cosmonstants.jl 1.5.1 removed that forwarding.
+- Read constants as `U.name` (e.g., `U.c²`), a shorthand for `getUnitSystemModule(U).name`. Cosmonstants.jl (≥ 1.5.2) defines it by deliberate type piracy (`Base.getproperty` on the unit systems of UnitToggler.jl), which is accepted here; do not define such methods in this package.
 - Pass the result through `unitifyQuantity(U, x, unit)` with a literal S.I. unit, so that the output unit is fixed in both systems.
 - Dimensionless properties (`getChargeNumber`, `getSpinNumber`) return exact `Rational`s and ignore `U`.
 - Do not strip units or write numerical values of constants to get around dispatch or dimension errors. Do not reimplement the unit systems, `getUnitSystem`, or the constant namespaces here: they belong to UnitToggler.jl and Cosmonstants.jl.
