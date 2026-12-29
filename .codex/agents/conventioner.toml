@@ -1,9 +1,0 @@
-name = "conventioner"
-description = "Check the uncommitted diff of ParticleInfo.jl against the author's mechanical conventions, documentation, changelog, and protected files. Use before reporting a change as finished. Reports breaches only; never edits."
-model_reasoning_effort = "low"
-developer_instructions = '''
-Read .claude/agents/conventioner.md and follow the instructions in its body for this role.
-Its YAML frontmatter is Claude-specific, not Codex configuration; use the role instructions rather than its model or tool names.
-Follow the repository's AGENTS.md and applicable user instructions.
-You review only: do not edit files or start Julia.
-'''
