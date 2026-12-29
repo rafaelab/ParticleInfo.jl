@@ -28,7 +28,7 @@ Oscillations show that the masses ``m_i`` differ and that ``U`` is not diagonal.
 A flavour state therefore has no definite rest mass.
 
 A nature nevertheless assigns **one effective mass to each flavour**.
-This is an approximation, adequate when the differences between the masses are irrelevant for the problem (e.g., if they are quasi-degenerate), or if one reads the code as denoting the mass state with the largest component in that flavour.
+This is an approximation, adequate when the differences between the masses are irrelevant for the problem (e.g., if they are quasi-degenerate), or if the codes 12, 14, and 16 are used as labels of the three mass states.
 It is not a prediction of any particular observable: different measurements involve different combinations of the ``m_i`` and of the elements of ``U``, so the number you supply should be chosen for your purpose.
 The package describes neither mixing nor oscillations.
 
@@ -137,7 +137,7 @@ A nature is a subtype of [`ParticleInfo.AbstractNeutrinoNature`](@ref AbstractNe
 - `isSelfConjugate(id, nature)`, which must also handle particles that are not neutrinos.
 
 [`getMass`](@ref), [`getRestEnergy`](@ref), and [`getAntiparticle`](@ref) then follow.
-As an illustration, consider neutrinos whose electron flavour is massless, while the other two are Dirac particles.
+As an illustration (of the interface, not a realistic model), consider neutrinos whose electron flavour is massless, while the other two are Dirac particles.
 It can be built from the existing natures:
 
 ```@example neutrinos

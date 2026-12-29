@@ -43,6 +43,7 @@ const chemicalElementSymbols = ("H", "He", "Li", "Be", "B", "C", "N", "O", "F", 
 
 TeX name of the nucleus with PDG code `id` (see [`getParticleName`](@ref)).
 The (anti)neutron, which has no chemical element, takes the catalogue name of its baryon-style code (±2112), read directly from the catalogue since [`getParticleName`](@ref) would lead back here.
+A system of `A > 1` neutrons is named `^{A}_{0}\\text{n}`.
 
 # Input
 - `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle` of the nucleus
@@ -59,12 +60,12 @@ function getNucleusName(id::ParticleType)
 
 	A = getNucleusA(id)
 	Z = abs(getNucleusZ(id))
-	if iszero(Z)
+	if A == 1 && iszero(Z)
 		return _getCatalogueParticle(sign(getPDGCode(id)) * 2112).latex
 	end
 
-	doesElementExist(id) || throw(ArgumentError("There is no known chemical element with atomic number $Z (PDG code $(getPDGCode(id)))."))
-	symbol = chemicalElementSymbols[Z]
+	iszero(Z) || doesElementExist(id) || throw(ArgumentError("There is no known chemical element with atomic number $Z (PDG code $(getPDGCode(id)))."))
+	symbol = iszero(Z) ? "n" : chemicalElementSymbols[Z]
 	element = getPDGCode(id) > 0 ? "\\text{$symbol}" : "\\overline{\\text{$symbol}}"
 
 	return createNucleusString(A, Z, element)
@@ -90,9 +91,12 @@ end
 @doc """
 	getNucleusA(id)
 
-Get the atomic mass number (A) of a given nucleus.
+Get the mass number (A) of a given nucleus, i.e., its number of baryons (nucleons and, for hypernuclei, hyperons).
+
+# Exceptions
+- `ArgumentError` if `id` is not a nucleus (see [`isNucleus`](@ref))
 """
-@inline getNucleusA(id::ParticleType) = Corpuscles.A(id)
+@inline getNucleusA(id::ParticleType) = first(getNucleusAZ(id))
 
 
 @doc """
@@ -100,24 +104,43 @@ Get the atomic mass number (A) of a given nucleus.
 
 Get the atomic number (Z) of a given nucleus.
 Following `Corpuscles.jl`, it is negative for antinuclei (it is the charge number); use `abs` for the number of (anti)protons.
+
+# Exceptions
+- `ArgumentError` if `id` is not a nucleus (see [`isNucleus`](@ref))
 """
-@inline getNucleusZ(id::ParticleType) = Corpuscles.Z(id)
+@inline getNucleusZ(id::ParticleType) = last(getNucleusAZ(id))
 
 
 @doc """
 	getNucleusN(id)
 
-Get the number of neutrons (N) of a given nucleus.
+Get the number of neutrons (N) of a given nucleus, `N = A - |Z| - L`.
+Here `L` is the number of strange quarks in the PDG code `±10LZZZAAAI`, which is the number of Λ hyperons in the numbering scheme of the PDG; it is zero for ordinary nuclei.
+
+# Exceptions
+- `ArgumentError` if `id` is not a nucleus (see [`isNucleus`](@ref)), or if its code has more protons and Λ hyperons than baryons
 """
-@inline getNucleusN(id::ParticleType) = getNucleusA(id) - abs(getNucleusZ(id))
+@inline getNucleusN(id::ParticleType) = begin
+	A, Z = getNucleusAZ(id)
+	L = _getNucleusL(getPDGCode(id))
+	N = A - abs(Z) - L
+	N ≥ 0 || throw(ArgumentError("The PDG code $(getPDGCode(id)) is not that of a nucleus made of protons, neutrons, and Λ hyperons: its mass number A = $A is smaller than |Z| + L = $(abs(Z) + L)."))
+	return N
+end
 
 
 @doc """
 	getNucleusAZ(id)
 
-Get the atomic mass number (A) and atomic number (Z) of a given nucleus (Z negative for antinuclei, see [`getNucleusZ`](@ref)).
+Get the mass number (A) and atomic number (Z) of a given nucleus (Z negative for antinuclei, see [`getNucleusZ`](@ref)).
+
+# Exceptions
+- `ArgumentError` if `id` is not a nucleus (see [`isNucleus`](@ref))
 """
-@inline getNucleusAZ(id::ParticleType) = (getNucleusA(id), getNucleusZ(id))
+@inline getNucleusAZ(id::ParticleType) = begin
+	_checkIsNucleus(id)
+	return _getNucleusAZ(getPDGCode(id))
+end
 
 
 
@@ -177,9 +200,12 @@ Check if the chemical element of a nucleus with PDG code `id` exists in the `che
 
 # Output
 - `Bool`: `true` if the chemical element exists, `false` otherwise
+
+# Exceptions
+- `ArgumentError` if `id` is not a nucleus (see [`isNucleus`](@ref))
 """
 @inline doesElementExist(id::ParticleType) = begin
-	Z = abs(Corpuscles.Z(id))
+	Z = abs(getNucleusZ(id))
 	if ! iszero(Z) && Z ≤ length(chemicalElementSymbols)
 		return true
 	end
@@ -218,7 +244,7 @@ end
 	_getNucleusAZ(code)
 
 Mass number `A` and atomic number `Z` (negative for antinuclei) of the nucleus with PDG code `code`, as a `Tuple{Int, Int}`.
-They have the values of [`getNucleusAZ`](@ref), i.e., of `Corpuscles.A` and `Corpuscles.Z`, but are computed from the digits of the code `±10LZZZAAAI` without building a `PDGID` (whose constructor allocates), and are always of type `Int`.
+They have the values of `Corpuscles.A` and `Corpuscles.Z`, but are computed from the digits of the code `±10LZZZAAAI` without building a `PDGID` (whose constructor allocates), and are always of type `Int`.
 The (anti)proton and the (anti)neutron with their baryon-style codes (±2212 and ±2112) are included.
 The code must be that of a nucleus (see [`isNucleus`](@ref)); this is not checked.
 """
@@ -228,6 +254,15 @@ The code must be that of a nucleus (see [`isNucleus`](@ref)); this is not checke
 	codeAbsolute == 2112 && return (1, 0)
 	return ((codeAbsolute ÷ 10) % 1000, ((codeAbsolute ÷ 10_000) % 1000) * Int(sign(code)))
 end
+
+
+@doc """
+	_getNucleusL(code)
+
+Number `L` of strange quarks of the nucleus with PDG code `code`, i.e., the digit `L` of `±10LZZZAAAI`.
+The code must be that of a nucleus (see [`isNucleus`](@ref)); this is not checked.
+"""
+@inline _getNucleusL(code::Integer) = (abs(Int(code)) ÷ 10_000_000) % 10
 
 
 @doc """

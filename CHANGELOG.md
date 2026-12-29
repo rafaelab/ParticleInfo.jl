@@ -25,6 +25,26 @@
 
 - `isBSM`, and predicates for classes of particles: `isFourthGeneration`, `isLeptoquark`, `isDarkMatter`, `isSupersymmetric`, `isRHadron`, `isTechnicolour`, `isExcitedFermion`, `isHiddenValley`, and `isKaluzaKlein`.
 
+### Properties
+
+- **Breaking:** `getSpinNumber` (and therefore `getSpin`, `isFermion`, `isBoson`, `isScalar`, `isVector`, and `isTensor`) no longer gives supersymmetric particles the spins of their Standard Model partners: it returns 0 for squarks and sleptons, 1/2 for the gluino, the neutralinos, and the charginos, and 3/2 for the gravitino. For R-hadrons, other supersymmetric codes, the reggeon (110), the pomeron (990), and the odderon (9990), it raises an `ErrorParticlePropertyUnknown`.
+- **Breaking:** `getChargeNumber` (and therefore `getCharge` and `isCharged`) gives the R-mesons of a down-type squark and an up-type antiquark their charge of -1 instead of +1 (+1 instead of -1 for negative codes), and the charges of the generic dark-matter states ±52 to ±60 are now unknown (`ErrorParticlePropertyUnknown`, and `isCharged` is `false`).
+
+### Nuclei
+
+- **Breaking:** `getNucleusA`, `getNucleusZ`, `getNucleusN`, `getNucleusAZ`, and `doesElementExist` raise an `ArgumentError` for particles that are not nuclei; before, they returned `nothing` or raised a `MethodError`.
+- **Breaking:** `getNucleusN` no longer counts the hyperons of hypernuclei as neutrons (e.g., 1 instead of 2 for the hypertriton).
+- **Breaking:** codes with mass number zero (e.g., 1000000000) are no longer nuclei for `isNucleus`, so that `getMass` raises an `ErrorParticleNotInCatalogue` instead of returning zero.
+- `getParticleName` names systems of more than one neutron `^{A}_{0}\text{n}`, instead of giving them the name of the neutron.
+
+### Identification
+
+- **Breaking:** `isLepton` is `false` for sleptons, which have spin 0.
+
+### Documentation
+
+- New pages on neutrinos, on baryon and lepton numbers, on particles beyond the Standard Model, and on exceptions.
+- Corrected statements on Q-ball codes (absent from the numbering scheme of the PDG), R-hadrons, the neutrino of a fourth generation, the reading of neutrino codes as mass states, `getCorpuscleName`, and the example of orbital angular momentum.
 
 ---
 ## 0.3.1 - 2026-12-27

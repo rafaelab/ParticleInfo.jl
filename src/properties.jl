@@ -22,7 +22,7 @@ public
 
 Name of a particle in TeX format (math mode, without delimiters).
 For nuclei (see [`isNucleus`](@ref)), the format is `^{A}_{Z}\\text{X}`, where `X` is the symbol of the chemical element (e.g., `^{4}_{2}\\text{He}`); for antinuclei, the symbol is overlined (`^{4}_{2}\\overline{\\text{He}}`).
-Following `Corpuscles.jl`, this includes the proton with its baryon-style code (`getParticleName(2212) == "^{1}_{1}\\text{H}"`); the (anti)neutron, which has no chemical element, keeps its catalogue name.
+Following `Corpuscles.jl`, this includes the proton with its baryon-style code (`getParticleName(2212) == "^{1}_{1}\\text{H}"`); the (anti)neutron, which has no chemical element, keeps its catalogue name, and a system of `A > 1` neutrons is named `^{A}_{0}\\text{n}`.
 The isomer level of a nucleus is not represented.
 For other particles, the TeX name in the catalogue of `Corpuscles.jl` is returned.
 
@@ -210,7 +210,9 @@ getCharge(ɄnitSys, 1) # -5.340588779999999e-20 (down quark, -e/3)
 	getChargeNumber(id)
 
 Charge number of a particle, `z = q / e`, i.e., its electric charge in units of the elementary charge `e` (e.g., -1 for electrons, +1 for positrons, -1/3 for down quarks, and Z for nuclei).
-It is a dimensionless, exact rational number, determined from the PDG code by `Corpuscles.jl`.
+It is a dimensionless, exact rational number, determined from the PDG code by `Corpuscles.jl`, with two exceptions.
+For the R-mesons of a squark q̃ and an antiquark q̄ (codes `±n000q̃qnJ`, with `n` equal to 1 or 2), it is `Q(q̃) - Q(q)`, the sign of the code being that of the squark (`Corpuscles.jl` gets the sign wrong for a down-type squark with an up-type antiquark).
+The charges of the generic dark-matter states, ±52 to ±60, are unknown, while code 51, the axion-like particle (see [`isALP`](@ref)), is neutral.
 
 # Input
 - `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
@@ -219,13 +221,14 @@ It is a dimensionless, exact rational number, determined from the PDG code by `C
 - `Rational{Int}`
 
 # Exceptions
-- `ErrorParticlePropertyUnknown` if the charge cannot be determined from the PDG code
+- `ErrorParticlePropertyUnknown` if the charge cannot be determined from the PDG code, as for the generic dark-matter states (±52 to ±60)
 
 # Example
 ```julia
 getChargeNumber(-11) # 1//1
 getChargeNumber(2) # 2//3
 getChargeNumber(1000260560) # 26//1
+getChargeNumber(1000522) # -1//1 (R-meson of a sbottom and an up antiquark)
 ```
 """
 @inline getChargeNumber(id::ParticleType) = begin
@@ -243,11 +246,21 @@ end
 	_getThreeCharge(code)
 
 Three times the charge number of the particle with PDG code `code`, as an `Int`, or `nothing` if it cannot be determined from the code.
-It has the value of `Corpuscles.threecharge(code)`, without its allocations: for nuclei (see [`isNucleus`](@ref)), it is `3 Z`, from the digits of the code (see [`_getNucleusAZ`](@ref)); for the codes of the catalogue of `Corpuscles.jl`, it is read from [`_catalogueThreeCharges`](@ref); any other code is passed to `Corpuscles.threecharge`.
+It has the value of `Corpuscles.threecharge(code)`, without its allocations, except for the generic dark-matter states ±52 to ±60 (`nothing`) and the squark–antiquark R-mesons (see [`_getSquarkMesonThreeCharge`](@ref)).
+For nuclei (see [`isNucleus`](@ref)), it is `3 Z`, from the digits of the code (see [`_getNucleusAZ`](@ref)); for the codes of the catalogue of `Corpuscles.jl`, it is read from [`_catalogueThreeCharges`](@ref); any other code is passed to `Corpuscles.threecharge`.
 """
 @inline _getThreeCharge(code::Integer) = begin
 	if _isNucleusCode(code)
 		return 3 * last(_getNucleusAZ(code))
+	end
+
+	codeAbsolute = abs(Int(code))
+	# generic dark matter; code 51 is left out, since it is the axion-like particle
+	52 ≤ codeAbsolute ≤ 60 && return nothing
+
+	threeChargeSquarkMeson = _getSquarkMesonThreeCharge(codeAbsolute)
+	if ! isnothing(threeChargeSquarkMeson)
+		return code < 0 ? - threeChargeSquarkMeson : threeChargeSquarkMeson
 	end
 	
 	threeCharge = get(_catalogueThreeCharges, code, nothing)
@@ -257,6 +270,23 @@ It has the value of `Corpuscles.threecharge(code)`, without its allocations: for
 
 	threeCharge = Corpuscles.threecharge(code)
 	return isnothing(threeCharge) ? nothing : Int(threeCharge)::Int
+end
+
+
+@doc """
+	_getSquarkMesonThreeCharge(code)
+
+Three times the charge number of the R-meson of a squark and an antiquark with PDG code `code` (non-negative), or `nothing` if `code` is not of this kind.
+These codes are `n000q̃qnJ`, with `n` equal to 1 or 2, the flavours `q̃` of the squark and `q` of the antiquark from 1 to 6, and `nJ` non-zero; the charge is `3 (Q(q̃) - Q(q))`.
+"""
+@inline _getSquarkMesonThreeCharge(code::Integer) = begin
+	(code ÷ 1000000 ∈ (1, 2) && code % 1000000 < 1000) || return nothing
+	squark = (code ÷ 100) % 10
+	quark = (code ÷ 10) % 10
+	(1 ≤ squark ≤ 6 && 1 ≤ quark ≤ 6 && code % 10 ≠ 0) || return nothing
+
+	# three times the charge of a quark: 2 for up-type (even) and -1 for down-type (odd) flavours
+	return (iseven(squark) ? 2 : -1) - (iseven(quark) ? 2 : -1)
 end
 
 
@@ -303,6 +333,8 @@ getSpin(ɄnitSys, 22) # 1.0545718176461565e-34
 Spin quantum number `J` of a particle, i.e., its spin in units of the reduced Planck constant ħ (e.g., 1/2 for electrons, 1 for photons, and 0 for the Higgs boson).
 For hadrons, this is the total angular momentum in the rest frame, which includes the orbital angular momentum of the constituents.
 It is determined from the PDG code by `Corpuscles.jl`, complemented by the spins of the Higgs boson (0), the graviton (2), and the axion-like particle (0, see [`isALP`](@ref)).
+The spins of supersymmetric particles (see [`isSupersymmetric`](@ref)) do not come from `Corpuscles.jl`, which reads their codes as those of their Standard Model partners:
+0 for squarks and sleptons, 1/2 for the gluino, the neutralinos, and the charginos, and 3/2 for the gravitino.
 
 # Input
 - `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
@@ -311,7 +343,11 @@ It is determined from the PDG code by `Corpuscles.jl`, complemented by the spins
 - `Rational{Int}`
 
 # Exceptions
-- `ErrorParticlePropertyUnknown` if the spin is unknown; this is the case for nuclei other than the proton and the neutron, since their ground-state spins are not encoded in their PDG codes (see [`isFermion`](@ref) for their statistics)
+- `ErrorParticlePropertyUnknown` if the spin is unknown; this is the case for:
+	- nuclei other than the proton and the neutron, since their ground-state spins are not encoded in their PDG codes (see [`isFermion`](@ref) for their statistics);
+	- R-hadrons (see [`isRHadron`](@ref)), since the last digit of their codes gives only the spin of the light quarks and gluons, not the total spin;
+	- supersymmetric codes other than those of the particles listed above;
+	- the reggeon (110), the pomeron (990), and the odderon (9990), which have no definite spin.
 """
 function getSpinNumber(id::ParticleType)
 	id0 = abs(getPDGCode(id))
@@ -320,6 +356,15 @@ function getSpinNumber(id::ParticleType)
 	isALP(id0) && return 0 // 1
 	isGraviton(id0) && return 2 // 1
 	isHiggs(id0) && return 0 // 1
+
+	if isSupersymmetric(id0)
+		spinNumber = _getSupersymmetricSpinNumber(id0)
+		isnothing(spinNumber) && throw(ErrorParticlePropertyUnknown(getPDGCode(id), :spin))
+		return spinNumber
+	end
+
+	# reggeon, pomeron, and odderon: no definite spin
+	id0 ∈ (110, 990, 9990) && throw(ErrorParticlePropertyUnknown(getPDGCode(id), :spin))
 
 	spinMultiplicity = Corpuscles.jspin(id0)
 	if isnothing(spinMultiplicity)
@@ -330,6 +375,24 @@ function getSpinNumber(id::ParticleType)
 end
 
 @inline getSpinNumber(::AbstractUnitSystem, id::ParticleType) = getSpinNumber(getPDGCode(id))
+
+
+@doc """
+	_getSupersymmetricSpinNumber(code)
+
+Spin quantum number of the supersymmetric particle with PDG code `code` (non-negative), or `nothing` if it does not follow from the code.
+It covers the squarks and sleptons, the gluino, the neutralinos, the charginos, and the gravitino, but not the R-hadrons.
+"""
+@inline _getSupersymmetricSpinNumber(code::Integer) = begin
+	code ∈ (1000021, 1000022, 1000023, 1000024, 1000025, 1000035, 1000037) && return 1 // 2
+	code == 1000039 && return 3 // 2
+
+	# squarks and sleptons: n00000q and n0000ll, with n = 1 or 2
+	partner = code % 1000000
+	(1 ≤ partner ≤ 6 || 11 ≤ partner ≤ 16) && return 0 // 1
+
+	return nothing
+end
 
 
 
@@ -344,8 +407,10 @@ end
 	getCorpuscleName(id)
 
 Get the TeX name of a particle in the catalogue of `Corpuscles.jl`, without delimiters.
-For nuclei, this is the name of the corresponding nucleon (proton or neutron), since `Corpuscles.jl` does not include nuclei in its catalogue.
-For antinuclei, the name of the corresponding nucleon is returned, without overline.
+The catalogue contains the (anti)proton and the (anti)neutron with their baryon-style codes (±2212 and ±2112), but not nuclei, whose names are given by [`getParticleName`](@ref).
+
+# Exceptions
+- `ErrorParticleNotInCatalogue` if the particle is not in the catalogue
 """
 @inline getCorpuscleName(id::ParticleType) = _getCatalogueParticle(getPDGCode(id)).latex
 

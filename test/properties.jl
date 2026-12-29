@@ -79,6 +79,7 @@ end
 
 @testset "properties: getMass (exceptions)" begin
 	@test_throws ErrorParticleNotInCatalogue getMass(ɄnitSys, 51)
+	@test_throws ErrorParticleNotInCatalogue getMass(ɄnitSys, 1000000000)
 	@test_throws ErrorParticleNotInCatalogue getMass(UnitSys, 4110000)
 	@test_throws ErrorParticlePropertyUnknown getMass(ɄnitSys, 12)
 	@test_throws ErrorParticlePropertyUnknown getMass(UnitSys, -16)
@@ -145,6 +146,89 @@ end
 	@test getSpinNumber(PDGID(2212)) === getSpinNumber(Particle(2212)) === 1 // 2
 	@test_throws ErrorParticlePropertyUnknown getSpinNumber(1000020040)
 	@test_throws ErrorParticlePropertyUnknown getSpinNumber(-1000020030)
+end
+
+
+@testset "properties: getSpinNumber (supersymmetric particles)" begin
+	squarksAndSleptons = [n * 1000000 + partner for n ∈ (1, 2) for partner ∈ (1 : 6..., 11 : 16...)]
+	# spin => codes, from the numbering scheme of the PDG
+	classes = (
+		0 // 1 => squarksAndSleptons,
+		1 // 2 => (1000021, 1000022, 1000023, 1000025, 1000035, 1000024, 1000037),
+		3 // 2 => (1000039, ),
+	)
+	for (spin, codes) ∈ classes, code ∈ codes, id ∈ (code, - code)
+		@test getSpinNumber(id) === getSpinNumber(PDGID(id)) === spin
+		@test @inferred(getSpinNumber(id)) === spin
+		@test isFermion(id) == isodd(Int(2 * spin))
+		@test isBoson(id) == ! isFermion(id)
+	end
+end
+
+
+@testset "properties: getSpinNumber (no definite or derivable spin)" begin
+	# R-hadrons, other supersymmetric codes, reggeon, pomeron, and odderon
+	codes = (1000993, 1009213, 1000612, 1000010, 1000020, 1000007, 1000017, 2000021, 2000022, 1000045, 110, 990, 9990)
+	for code ∈ codes, id ∈ (code, - code)
+		for x ∈ (id, PDGID(id))
+			@test_throws ErrorParticlePropertyUnknown(id, :spin) getSpinNumber(x)
+		end
+		@test_throws ErrorParticlePropertyUnknown isFermion(id)
+		@test_throws ErrorParticlePropertyUnknown isBoson(id)
+	end
+end
+
+
+@testset "properties: getSpinNumber (catalogue)" begin
+	# no code of the catalogue is among those whose spin does not come from Corpuscles.jl
+	for particle ∈ Corpuscles.particles()
+		code = particle.pdgid.value
+		# the catalogue has Higgs bosons without a spin in Corpuscles.jl, which the package provides
+		isHiggs(code) && continue
+		multiplicity = Corpuscles.jspin(abs(code))
+		if isnothing(multiplicity)
+			@test_throws ErrorParticlePropertyUnknown getSpinNumber(code)
+		else
+			@test getSpinNumber(code) === (Int(multiplicity) - 1) // 2
+		end
+	end
+end
+
+
+@testset "properties: getChargeNumber (squark-antiquark R-mesons)" begin
+	# Q(q̃) - Q(q), with Q = -1/3 for d, s, and b, and Q = 2/3 for u, c, and t
+	charges = (
+		1000512 => 0 // 1, # b̃ d̄
+		1000522 => -1 // 1, # b̃ ū
+		1000542 => -1 // 1, # b̃ c̄
+		2000322 => -1 // 1, # s̃ ū
+		1000163 => -1 // 1, # d̃ t̄
+		1000612 => 1 // 1, # t̃ d̄
+		1000622 => 0 // 1, # t̃ ū
+		2000211 => 1 // 1, # ũ d̄
+		1000532 => 0 // 1, # b̃ s̄
+	)
+	for (code, charge) ∈ charges, (id, expected) ∈ ((code, charge), (- code, - charge))
+		@test getChargeNumber(id) === getChargeNumber(PDGID(id)) === expected
+		@test @inferred(getChargeNumber(id)) === expected
+		@test getCharge(ɄnitSys, id) == expected * ɄnitSys.e
+		@test isCharged(id) == ! iszero(expected)
+		@test _measureAllocated(getChargeNumber, id) == 0
+		@test _measureAllocated(getCharge, ɄnitSys, id) == 0
+		@test _measureAllocated(getCharge, UnitSys, id) == 0
+	end
+end
+
+
+@testset "properties: getChargeNumber (generic dark matter)" begin
+	for code ∈ 52 : 60, id ∈ (code, - code)
+		@test_throws ErrorParticlePropertyUnknown(id, :charge) getChargeNumber(id)
+		@test_throws ErrorParticlePropertyUnknown(id, :charge) getCharge(PDGID(id))
+		@test_throws ErrorParticlePropertyUnknown(id, :spin) getSpinNumber(id)
+		@test ! isCharged(id)
+	end
+	# code 51 is the axion-like particle
+	@test getChargeNumber(51) === getChargeNumber(-51) === 0 // 1
 end
 
 

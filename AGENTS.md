@@ -7,7 +7,7 @@ Preserve the conventions below; existing inconsistencies are not a reason to rep
 ## Scope
 
 ParticleInfo.jl is a thin, fast layer over Corpuscles.jl: properties of particles (mass, rest energy, charge, spin, names, classes, antiparticles) and of nuclei, from their PDG codes.
-Inputs are particle identifiers, never physical quantities: `ParticleType = Union{Particle, PDGID, Integer}` (`src/types.jl`).
+Inputs are particle identifiers, never physical quantities: `ParticleType = Union{Particle, PDGID, Integer}` (`src/types.jl`); the only exception is the masses or rest energies given to the natures of neutrinos (`src/neutrinos.jl`).
 Constants come from Cosmonstants.jl; the unit systems and `unitifyQuantity` come from UnitToggler.jl.
 
 
@@ -25,12 +25,15 @@ julia --project=docs --startup-file=no -e 'using Pkg; Pkg.instantiate(); include
 ## Architecture
 
 - `units.jl`: the package's own constants `ɄnitSys = UnitlessSystem()` and `UnitSys = UnitfullSystem()` (public); UnitToggler.jl 0.4 no longer defines these names, and those of Cosmonstants.jl are the same singletons.
-- `types.jl`: `ParticleType`.
+- `types.jl`: `ParticleType`, and the aliases of the masses and energies given to the natures of neutrinos.
 - `exceptions.jl`: the exception types of the package.
 - `catalogue.jl`: lookup tables of masses (kg, `Float64`) and three-charges, built from the catalogue of Corpuscles.jl when the package is precompiled; `_isCatalogueCurrent()` detects `Corpuscles.use_catalog_file`, after which the masses are read from the new catalogue at every call (correct, but slower).
 - `nucleus.jl`: nuclei decoded from the digits of their PDG codes (`±10LZZZAAAI`); nuclear masses are the sum of the free-nucleon masses (binding energy neglected).
 - `utils.jl`: predicates (`isLepton`, `isNucleus`, …) and `getAntiparticle`.
 - `properties.jl`: `getMass`, `getRestEnergy`, `getCharge`, `getSpin`, and their dimensionless counterparts.
+- `neutrinos.jl`: the natures of neutrinos (`AbstractNeutrinoNature`), and their rest energies and helicities.
+- `bsm.jl`: predicates for particles beyond the Standard Model.
+- `conservation.jl`: baryon and lepton numbers.
 - `precompile.jl`: the PrecompileTools workload; it fails at precompilation if a property function breaks.
 - Each file opens with its `export` and `public` blocks. Tests mirror the source files.
 

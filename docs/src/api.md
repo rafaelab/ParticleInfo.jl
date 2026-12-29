@@ -148,6 +148,8 @@ _getCatalogueParticle
 _getNucleusAZ
 _isNucleusCode
 _getThreeCharge
+_getSquarkMesonThreeCharge
+_getSupersymmetricSpinNumber
 _catalogueSource
 _catalogueMasses
 _catalogueThreeCharges

@@ -71,9 +71,10 @@ end
 #
 @testset "catalogue: digits of the codes, compared with Corpuscles.jl" begin
 	codes = vcat(_catalogueCodes, - _catalogueCodes, _nuclearGridCodes, _int32GridCodes, [0, 999_999_999, 1_000_000_000, 1_099_999_999, 1_100_000_000, typemax(Int32), typemin(Int32) + 1, typemin(Int32)])
-	@test all(code -> isNucleus(code) == Corpuscles.isnucleus(code), codes)
+	# Corpuscles.jl accepts nuclei without baryons (A = 0)
+	@test all(code -> isNucleus(code) == (Corpuscles.isnucleus(code) && Corpuscles.A(code) ≥ 1), codes)
 
-	nuclei = filter(Corpuscles.isnucleus, codes)
+	nuclei = filter(isNucleus, codes)
 	@test length(nuclei) > 10_000
 	@test all(code -> ParticleInfo._getNucleusAZ(code) == (Corpuscles.A(code), Corpuscles.Z(code)), nuclei)
 	@test all(code -> isequal(ParticleInfo._getThreeCharge(code), Corpuscles.threecharge(code)), codes)

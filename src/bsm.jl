@@ -26,12 +26,12 @@ export
 	isBSM(id)
 
 Test whether a particle is beyond the Standard Model, based on its PDG code.
-These are the codes that the numbering scheme of the PDG assigns to new physics:
+These are the codes that the numbering scheme of the PDG assigns to new physics, and those of Q-balls:
 - the fourth generation of fermions ([`isFourthGeneration`](@ref));
 - 31 to 40: additional gauge and Higgs bosons, and the graviton ([`isGraviton`](@ref));
 - 41 to 80: exotic particles, e.g., the leptoquark ([`isLeptoquark`](@ref)), generic dark matter ([`isDarkMatter`](@ref)), and axion-like particles ([`isALP`](@ref));
 - seven-digit codes whose first digit is 1 to 6: supersymmetry, technicolour, excited fermions, dyons, hidden valleys, and extra dimensions;
-- Q-balls ([`isQBall`](@ref)).
+- Q-balls ([`isQBall`](@ref)), whose codes are a convention of `Corpuscles.jl`, not of the PDG.
 
 The masses of neutrinos, which also require new physics, are not considered here: the three known neutrinos are particles of the Standard Model.
 The custom codes 9900000 to 9999999 have no fixed meaning, and are not considered as beyond the Standard Model.
@@ -92,7 +92,7 @@ end
 @inline isSupersymmetric(id::ParticleType) = first(_getModelDigits(id)) ∈ (1, 2)
 
 
-@doc _generateIsParticleDocString(:isRHadron, "R-hadron"; extraInfo = "An R-hadron is a bound state of a long-lived coloured supersymmetric particle with quarks or gluons (e.g., 1000993, of a gluino and a gluon). [`isMeson`](@ref) and [`isBaryon`](@ref), which follow `Corpuscles.jl`, also accept most of these codes, but the number of quarks and the baryon number of an R-hadron are not those of an ordinary meson or baryon.")
+@doc _generateIsParticleDocString(:isRHadron, "R-hadron"; extraInfo = "An R-hadron is a bound state of a long-lived coloured supersymmetric particle with quarks or gluons (e.g., 1000993, of a gluino and a gluon). [`isMeson`](@ref) and [`isBaryon`](@ref), which follow `Corpuscles.jl`, also accept most of these codes, but they count the digit of the supersymmetric particle as a quark: e.g., 1009213, of a gluino, a quark, and an antiquark, is accepted as a baryon.")
 @inline isRHadron(id::ParticleType) = begin
 	code = abs(getPDGCode(id))
 	return isSupersymmetric(id) && all(! iszero, (code % 10, (code ÷ 10) % 10, (code ÷ 100) % 10))
@@ -121,7 +121,7 @@ end
 end
 
 
-@doc _generateIsParticleDocString(:isALP, "axion-like particle"; extraInfo = "This is a custom definition for ALPs, as a scalar dark-matter particle (PDG code 51).")
+@doc _generateIsParticleDocString(:isALP, "axion-like particle"; extraInfo = "This is a custom definition for ALPs, which uses the PDG code of generic dark matter of spin 0 (51).")
 @inline isALP(id::ParticleType) = getPDGCode(id) == 51
 
 
@@ -129,11 +129,11 @@ end
 @inline isDyon(id::ParticleType) = Corpuscles.isdyon(getPDGCode(id))
 
 
-@doc _generateIsParticleDocString(:isQBall, "Q-ball"; extraInfo = "A Q-ball is a particle-like soliton of a scalar field theory, with a conserved global charge Q, commonly considered as a dark-matter candidate.")
+@doc _generateIsParticleDocString(:isQBall, "Q-ball"; extraInfo = "A Q-ball is a particle-like soliton of a scalar field theory, with a conserved global charge Q, commonly considered as a dark-matter candidate. The numbering scheme of the PDG has no codes for Q-balls; those of `Corpuscles.jl` are ±100XXXY0, where XXX.Y is the electric charge.")
 @inline isQBall(id::ParticleType) = Corpuscles.isQball(getPDGCode(id))
 
 
-@doc _generateIsParticleDocString(:isGraviton, "graviton"; extraInfo = "This is a custom definition for the graviton, as a massless spin-2 particle (PDG code 39).")
+@doc _generateIsParticleDocString(:isGraviton, "graviton"; extraInfo = "This corresponds to PDG code ±39.")
 @inline isGraviton(id::ParticleType) = abs(getPDGCode(id)) == 39
 
 

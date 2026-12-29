@@ -22,6 +22,15 @@ end
 	for (A, Z) ∈ ((1, 1), (4, 2), (238, 92))
 		@test getNucleusAZ(getNucleusId(A, Z)) == (A, Z)
 	end
+	# hypertriton (p, n, Λ), ⁴_ΛHe (2p, n, Λ), and ⁶_ΛΛHe (2p, 2n, 2Λ)
+	for (code, N) ∈ ((1010010030, 1), (1010020040, 1), (1020020060, 2))
+		@test getNucleusN(code) === getNucleusN(- code) === N
+	end
+	@test_throws ArgumentError getNucleusN(1010010010)
+	@test @inferred(getNucleusAZ(PDGID(1000020040))) === (4, 2)
+	for getNumber ∈ (getNucleusA, getNucleusZ, getNucleusN, getNucleusAZ, doesElementExist), id ∈ (11, 211, 1000000000, 1000020010)
+		@test_throws ArgumentError getNumber(id)
+	end
 end
 
 
@@ -46,6 +55,9 @@ end
 	@test createNucleusString(4, 2, "\\text{He}") == "^{4}_{2}\\text{He}"
 	@test doesElementExist(1000260560) && doesElementExist(1001183000)
 	@test ! doesElementExist(1001193000) && ! doesElementExist(1000000010)
+	@test getNucleusName(1000000010) == getNucleusName(2112) == Particle(2112).latex
+	@test getNucleusName(1000000040) == "^{4}_{0}\\text{n}"
+	@test getNucleusName(-1000000040) == "^{4}_{0}\\overline{\\text{n}}"
 	@test_throws ArgumentError getNucleusName(11)
 	@test_throws ArgumentError getNucleusName(1001193000)
 end

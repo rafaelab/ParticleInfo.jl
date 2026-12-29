@@ -35,7 +35,7 @@ These natures describe the three known flavours (PDG codes ±12, ±14, and ±16)
 The code ±18, of a hypothetical fourth generation, is a neutrino for [`isNeutrino`](@ref), but it raises an `ArgumentError` with all of them.
 
 The PDG codes denote flavour states, which are superpositions of the mass eigenstates.
-Assigning one effective mass to each flavour is an approximation, valid when the differences between the masses are irrelevant (e.g., for quasi-degenerate masses), or if the code is taken to denote the mass eigenstate with the largest component.
+Assigning one effective mass to each flavour is an approximation, valid when the differences between the masses are irrelevant (e.g., for quasi-degenerate masses), or if the codes 12, 14, and 16 are used as labels of the three mass eigenstates.
 Mixing, oscillations, and the populations of the helicities of a beam are not described.
 
 A new nature is a subtype with methods for [`getNeutrinoRestEnergy`](@ref), [`getNeutrinoHelicities`](@ref), and [`isSelfConjugate`](@ref); [`getMass`](@ref), [`getRestEnergy`](@ref), and [`getAntiparticle`](@ref) follow from them.

@@ -63,7 +63,7 @@ isSpeciesKnown(42) # false (leptoquark)
 function isSpeciesKnown(id::ParticleType)
 	code = abs(getPDGCode(id))
 
-	isNucleus(id) && return first(_getNucleusAZ(code)) ≥ 1
+	isNucleus(id) && return true
 	(1 ≤ code ≤ 6 || 11 ≤ code ≤ 16) && return true
 	(isGaugeBoson(id) || isHiggs(id) || isALP(id)) && return true
 
@@ -123,8 +123,8 @@ end
 # ----------------------------------------------------------------------------------------------- #
 #
 
-@doc _generateIsParticleDocString(:isLepton, "lepton or antilepton")
-@inline isLepton(id::ParticleType) = Corpuscles.islepton(getPDGCode(id))
+@doc _generateIsParticleDocString(:isLepton, "lepton or antilepton"; extraInfo = "The sleptons, which have spin 0, are not leptons (see [`isSupersymmetric`](@ref)). Following `Corpuscles.jl`, the fourth generation and the counterparts of the leptons in other models (e.g., excited leptons) are accepted.")
+@inline isLepton(id::ParticleType) = Corpuscles.islepton(getPDGCode(id)) && ! isSupersymmetric(id)
 
 @doc _generateIsParticleDocString(:isQuark, "quark or antiquark")
 @inline isQuark(id::ParticleType) = Corpuscles.isquark(getPDGCode(id))
@@ -150,7 +150,7 @@ end
 @doc _generateIsParticleDocString(:isElectron, "electron or positron")
 @inline isElectron(id::ParticleType) = abs(getPDGCode(id)) == 11
 
-@doc _generateIsParticleDocString(:isNeutrino, "neutrino or antineutrino"; extraInfo = "These correspond to PDG codes ±12, ±14, and ±16. Code ±18 is reserved for a hypothetical fourth-generation (or sterile) neutrino.")
+@doc _generateIsParticleDocString(:isNeutrino, "neutrino or antineutrino"; extraInfo = "These correspond to PDG codes ±12, ±14, and ±16. Code ±18, of the neutrino of a hypothetical fourth generation, is also accepted.")
 @inline isNeutrino(id::ParticleType) = abs(getPDGCode(id)) ∈ (12, 14, 16, 18)
 
 @doc _generateIsParticleDocString(:isProton, "proton or antiproton"; extraInfo = "Both the baryon-style (±2212) and the nuclear-style (±1000010010) codes are accepted.")
@@ -181,8 +181,9 @@ end
 @doc """
 	_isNucleusCode(code)
 
-Kernel of [`isNucleus`](@ref), equivalent to `Corpuscles.isnucleus(code)`, but computed from the digits of the PDG code without building a `PDGID` (whose constructor allocates).
-The codes of nuclei have ten digits, `±10LZZZAAAI`: the two leading digits are 1 and 0 (`10⁹ ≤ |code| < 1.1 × 10⁹`), and the mass number `A` cannot be smaller than the atomic number `Z`.
+Kernel of [`isNucleus`](@ref), computed from the digits of the PDG code without building a `PDGID` (whose constructor allocates).
+It is equivalent to `Corpuscles.isnucleus(code)`, except for the codes with `A = 0`, which `Corpuscles.jl` accepts: a nucleus has at least one baryon.
+The codes of nuclei have ten digits, `±10LZZZAAAI`: the two leading digits are 1 and 0 (`10⁹ ≤ |code| < 1.1 × 10⁹`), and the mass number `A` cannot be zero, nor smaller than the atomic number `Z`.
 Hypernuclei (`L ≠ 0`) are included, and so are the baryon-style codes of the proton and the neutron (±2212 and ±2112).
 As in `Corpuscles.jl`, which stores PDG codes as `Int32`, a code outside the range of `Int32` raises an `InexactError`.
 """
@@ -190,14 +191,14 @@ As in `Corpuscles.jl`, which stores PDG codes as `Int32`, a code outside the ran
 	codeAbsolute = abs(Int(Int32(code)))
 	(codeAbsolute == 2112 || codeAbsolute == 2212) && return true
 	codeAbsolute ÷ 100_000_000 == 10 || return false
-	return (codeAbsolute ÷ 10) % 1000 ≥ (codeAbsolute ÷ 10_000) % 1000
+	return (codeAbsolute ÷ 10) % 1000 ≥ max(1, (codeAbsolute ÷ 10_000) % 1000)
 end
 
 
-@doc _generateIsParticleDocString(:isHypernucleus, "hypernucleus"; extraInfo = "A hypernucleus is a nucleus containing one or more strange quarks. Hypernuclei are not supported by this package.")
-@inline isHypernucleus(id::ParticleType) = isNucleus(id) && (abs(getPDGCode(id)) ÷ 10_000_000) % 10 ≠ 0
+@doc _generateIsParticleDocString(:isHypernucleus, "hypernucleus"; extraInfo = "A hypernucleus is a nucleus containing one or more strange quarks. Their masses and names are not supported by this package.")
+@inline isHypernucleus(id::ParticleType) = isNucleus(id) && _getNucleusL(getPDGCode(id)) ≠ 0
 
-@doc _generateIsParticleDocString(:isHiggs, "Higgs boson"; extraInfo = "This is a custom definition for the Higgs boson, as a massive spin-0 particle (PDG code 25).")
+@doc _generateIsParticleDocString(:isHiggs, "Higgs boson"; extraInfo = "This corresponds to PDG code 25.")
 @inline isHiggs(id::ParticleType) = abs(getPDGCode(id)) == 25
 
 
@@ -255,7 +256,7 @@ end
 @doc """
 	isCharged(id)
 
-Test whether a particle carries electric charge, according to `Corpuscles.jl`.
+Test whether a particle carries electric charge, according to its charge number (see [`getChargeNumber`](@ref)).
 Particles whose charge cannot be determined from their PDG code are considered neutral.
 
 # Input
@@ -272,7 +273,7 @@ isCharged(22) # false
 ```
 """
 @inline isCharged(id::ParticleType) = begin
-	threeCharge = Corpuscles.threecharge(getPDGCode(id))
+	threeCharge = _getThreeCharge(getPDGCode(id))
 	return ! isnothing(threeCharge) && ! iszero(threeCharge)
 end
 

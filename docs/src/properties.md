@@ -78,7 +78,7 @@ getCharge(UnitSys, 11), getCharge(ɄnitSys, 11)
 ## Spin
 
 [`getSpinNumber`](@ref) gives the spin quantum number ``J``, and [`getSpin`](@ref) the spin ``J \hbar``.
-For hadrons, ``J`` is the total angular momentum in the rest frame, which includes the orbital angular momentum of the constituent quarks (e.g., ``J = 3/2`` for the Δ baryons).
+For hadrons, ``J`` is the total angular momentum in the rest frame, which includes the orbital angular momentum of the constituent quarks (e.g., in the quark model, ``J = 2`` for the f₂(1270) comes from a spin of 1 and an orbital angular momentum of 1).
 Note that ``J \hbar`` is the largest projection of the spin on a quantisation axis; the magnitude of the spin angular momentum is ``\sqrt{J (J + 1)} \, \hbar``.
 
 ```@example properties

@@ -15,7 +15,7 @@ public
 	ErrorParticleNotInCatalogue <: Exception
 
 A particle is not in the catalogue of `Corpuscles.jl`, which is needed, e.g., for its mass and its name.
-It does not mean that the particle does not exist: e.g., the graviton (PDG code 39) is not in the catalogue.
+It does not mean that the particle does not exist: e.g., ⁴He (PDG code 1000020040), like all nuclei with their nuclear-style codes, is not in the catalogue.
 
 # Fields
 - `code` [`Int`]: PDG code that was looked up in the catalogue (the absolute value, for the masses)

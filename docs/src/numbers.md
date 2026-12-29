@@ -35,7 +35,7 @@ A PDG code does not always determine these numbers, and returning zero in that c
 
 The numbers are known for:
 - the six quarks, the three charged leptons, the three neutrinos, and their antiparticles;
-- mesons, baryons, and nuclei, including hypernuclei (although other properties of hypernuclei are not supported);
+- mesons, baryons, and nuclei, including hypernuclei (although their masses and names are not supported);
 - gauge bosons (including the graviton), the Higgs boson, and the axion-like particle (code 51), for all of which both numbers are zero.
 
 They are not known for diquarks, for a fourth generation, for the other particles [beyond the Standard Model](bsm.md) (e.g., leptoquarks, excited leptons, supersymmetric particles, and R-hadrons), and for the custom codes 9900000 to 9999999.

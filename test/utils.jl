@@ -2,6 +2,8 @@
 #
 @testset "utils: particle classes" begin
 	@test isLepton(11) && isLepton(-13) && isLepton(12) && ! isLepton(22)
+	# sleptons are not leptons, but excited leptons are
+	@test ! any(isLepton, (1000011, -1000012, 1000015, 2000013, 1000022)) && isLepton(17) && isLepton(4000011)
 	@test isQuark(1) && isQuark(-6) && ! isQuark(2212)
 	@test isMeson(211) && ! isMeson(2212)
 	@test isBaryon(2212) && isBaryon(-2112) && ! isBaryon(211)
@@ -28,6 +30,7 @@ end
 	@test ! isNucleus(11)
 	@test isNucleus(1010010030) && isHypernucleus(1010010030) && ! isHypernucleus(1000020040)
 	@test ! isNucleus(1000020010) && ! isNucleus(1100020040) && ! isNucleus(999999999)
+	@test ! any(isNucleus, (1000000000, -1000000000, 1000000001, 1010000000)) && ! isHypernucleus(1010000000)
 
 	# Corpuscles.jl stores PDG codes as Int32
 	@test_throws InexactError isNucleus(3_000_000_000)
