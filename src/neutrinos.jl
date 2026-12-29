@@ -446,7 +446,9 @@ Throw an `ArgumentError` if plain numbers and `Unitful` quantities are mixed, or
 """
 function _computeNeutrinoMasses(::NeutrinoMassHierarchyNormal, m₁::MassLike, Δm²₂₁::SquaredEnergyLike, Δm²₃₂::SquaredEnergyLike)
 	U = getUnitSystem(m₁, Δm²₂₁, Δm²₃₂)
-	(Δm²₂₁ > zero(Δm²₂₁) && Δm²₃₂ > zero(Δm²₃₂)) || throw(ArgumentError("The normal hierarchy requires Δm²₂₁ > 0 and Δm²₃₂ > 0, but Δm²₂₁ = $Δm²₂₁ and Δm²₃₂ = $Δm²₃₂ were given."))
+	if Δm²₂₁ ≤ zero(Δm²₂₁) || Δm²₃₂ ≤ zero(Δm²₃₂)
+		throw(ArgumentError("The normal hierarchy requires Δm²₂₁ > 0 and Δm²₃₂ > 0, but Δm²₂₁ = $Δm²₂₁ and Δm²₃₂ = $Δm²₃₂ were given."))
+	end
 	m₂ = _computeHeavierMass(U, m₁, Δm²₂₁)
 	m₃ = _computeHeavierMass(U, m₁, Δm²₂₁ + Δm²₃₂)
 	return (m₁, m₂, m₃)
@@ -454,7 +456,9 @@ end
 
 function _computeNeutrinoMasses(::NeutrinoMassHierarchyInverted, m₃::MassLike, Δm²₂₁::SquaredEnergyLike, Δm²₃₂::SquaredEnergyLike)
 	U = getUnitSystem(m₃, Δm²₂₁, Δm²₃₂)
-	zero(Δm²₂₁) < Δm²₂₁ < - Δm²₃₂ || throw(ArgumentError("The inverted hierarchy requires 0 < Δm²₂₁ < -Δm²₃₂, but Δm²₂₁ = $Δm²₂₁ and Δm²₃₂ = $Δm²₃₂ were given."))
+	if zero(Δm²₂₁) ≥ Δm²₂₁ || Δm²₂₁ < - Δm²₃₂
+		throw(ArgumentError("The inverted hierarchy requires 0 < Δm²₂₁ < -Δm²₃₂, but Δm²₂₁ = $Δm²₂₁ and Δm²₃₂ = $Δm²₃₂ were given."))
+	end
 	m₁ = _computeHeavierMass(U, m₃, - Δm²₃₂ - Δm²₂₁)
 	m₂ = _computeHeavierMass(U, m₃, - Δm²₃₂)
 	return (m₁, m₂, m₃)
