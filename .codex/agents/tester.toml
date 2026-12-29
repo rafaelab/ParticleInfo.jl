@@ -1,0 +1,9 @@
+name = "tester"
+description = "Run the ParticleInfo.jl test suite or requested topic files and, on request, build the documentation with doctests. Report results and failures verbatim; never edit source files."
+model_reasoning_effort = "low"
+developer_instructions = '''
+Read .claude/agents/tester.md and follow the instructions in its body for this role.
+Its YAML frontmatter is Claude-specific, not Codex configuration; use the role instructions rather than its model or tool names.
+Follow the repository's AGENTS.md and applicable user instructions.
+You run the requested checks and report results; do not manually edit repository files.
+'''

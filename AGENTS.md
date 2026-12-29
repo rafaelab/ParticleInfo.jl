@@ -26,6 +26,7 @@ julia --project=docs --startup-file=no -e 'using Pkg; Pkg.instantiate(); include
 
 - `units.jl`: the package's own constants `ɄnitSys = UnitlessSystem()` and `UnitSys = UnitfullSystem()` (public); UnitToggler.jl 0.4 no longer defines these names, and those of Cosmonstants.jl are the same singletons.
 - `types.jl`: `ParticleType`.
+- `exceptions.jl`: the exception types of the package.
 - `catalogue.jl`: lookup tables of masses (kg, `Float64`) and three-charges, built from the catalogue of Corpuscles.jl when the package is precompiled; `_isCatalogueCurrent()` detects `Corpuscles.use_catalog_file`, after which the masses are read from the new catalogue at every call (correct, but slower).
 - `nucleus.jl`: nuclei decoded from the digits of their PDG codes (`±10LZZZAAAI`); nuclear masses are the sum of the free-nucleon masses (binding energy neglected).
 - `utils.jl`: predicates (`isLepton`, `isNucleus`, …) and `getAntiparticle`.
@@ -54,13 +55,13 @@ Because the inputs carry no units, the unit system of the **output** is an expli
 
 - Masses and charges are identical (`===`) to those of Corpuscles.jl for the whole catalogue, and to the free-nucleon sum for nuclei.
 - `getMass`, `getCorpuscleMass`, `getNucleusMass`, `getRestEnergy`, `getCharge`, `getChargeNumber`, `isNucleus`, and `isHypernucleus` do not allocate, in both unit systems and for PDG codes, `PDGID`, and `Particle`; the property functions are type-stable (`@inferred`).
-- Untabulated masses (e.g., neutrinos), unknown codes, hypernuclei where unsupported, and nonexistent elements raise an `ArgumentError`; do not return `NaN` or a placeholder instead.
+- Untabulated masses (e.g., neutrinos) and unknown numbers raise an `ErrorParticlePropertyUnknown`, codes absent from the catalogue an `ErrorParticleNotInCatalogue`, and unspecified neutrino natures an `ErrorNeutrinoNatureUnspecified`; invalid arguments, hypernuclei where unsupported, and nonexistent elements raise an `ArgumentError`. Do not return `NaN` or a placeholder instead.
 - A change to the catalogue tables must keep values, types, and exceptions unchanged, and must keep working after `Corpuscles.use_catalog_file`.
 
 
 ## Environment & Git Worktree Rules
-1. **Strict Path Boundaries:** Never create, move, or operate on Git repositories or worktrees inside cloud-synced folders (such as Dropbox, OneDrive, iCloud, or Google Drive). Keep all repositories and worktrees strictly inside local, unsynced directories (e.g., `~/dev` or `C:\Projects`).
-2. **Worktree Creation:** When creating a new Git worktree, always place it in a sibling directory outside any synced path using `git worktree add ../<branch-name> <branch-name>`. Never nest a worktree inside the main repository folder.
-3. **Sequential Git Commands:** Never run parallel or background Git commands (e.g., running `git status`, `git checkout`, or `git commit` simultaneously). Wait for one Git process to finish before starting another to avoid `index.lock` collisions.
-4. **Lock File Handling:** If a `.git/index.lock` error occurs, stop immediately. Do not delete lock files automatically or force-push; inspect running processes first and report the state to the user.
-5. **Pre-Flight Check:** Before modifying files or creating worktrees, verify the current working directory (`pwd`) is not inside a Dropbox directory.
+1. **Cloud-synced repositories:** Work in this Dropbox/ProtonDrive/GoogleDrive repository is permitted. Avoid concurrent Git operations on the same repository from other processes or devices, and do not proceed if Dropbox reports sync conflicts affecting the repository; report them to the user.
+2. **Worktree creation:** Prefer a local, unsynced directory such as `~/dev` for new worktrees; never nest a worktree inside the main repository folder. Inspect the existing worktrees before creating one, and do not remove or alter another worktree without the user's permission.
+3. **Sequential Git commands:** Never run parallel or background Git commands (e.g., `git status`, `git checkout`, or `git commit`) on this repository or its worktrees. Wait for one Git process to finish before starting another to avoid lock collisions.
+4. **Lock file handling:** If a Git lock error occurs, stop the affected operation. Do not delete lock files automatically or retry destructively; inspect running processes first and report the state to the user. Never force-push.
+5. **Pre-flight check:** Before modifying files or creating worktrees, verify the working directory and run `git status --short`. Preserve existing changes and do not reset, discard, or overwrite them without the user's permission.
