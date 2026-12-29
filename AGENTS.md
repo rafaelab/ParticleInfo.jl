@@ -56,3 +56,11 @@ Because the inputs carry no units, the unit system of the **output** is an expli
 - `getMass`, `getCorpuscleMass`, `getNucleusMass`, `getRestEnergy`, `getCharge`, `getChargeNumber`, `isNucleus`, and `isHypernucleus` do not allocate, in both unit systems and for PDG codes, `PDGID`, and `Particle`; the property functions are type-stable (`@inferred`).
 - Untabulated masses (e.g., neutrinos), unknown codes, hypernuclei where unsupported, and nonexistent elements raise an `ArgumentError`; do not return `NaN` or a placeholder instead.
 - A change to the catalogue tables must keep values, types, and exceptions unchanged, and must keep working after `Corpuscles.use_catalog_file`.
+
+
+## Environment & Git Worktree Rules
+1. **Strict Path Boundaries:** Never create, move, or operate on Git repositories or worktrees inside cloud-synced folders (such as Dropbox, OneDrive, iCloud, or Google Drive). Keep all repositories and worktrees strictly inside local, unsynced directories (e.g., `~/dev` or `C:\Projects`).
+2. **Worktree Creation:** When creating a new Git worktree, always place it in a sibling directory outside any synced path using `git worktree add ../<branch-name> <branch-name>`. Never nest a worktree inside the main repository folder.
+3. **Sequential Git Commands:** Never run parallel or background Git commands (e.g., running `git status`, `git checkout`, or `git commit` simultaneously). Wait for one Git process to finish before starting another to avoid `index.lock` collisions.
+4. **Lock File Handling:** If a `.git/index.lock` error occurs, stop immediately. Do not delete lock files automatically or force-push; inspect running processes first and report the state to the user.
+5. **Pre-Flight Check:** Before modifying files or creating worktrees, verify the current working directory (`pwd`) is not inside a Dropbox directory.
