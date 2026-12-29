@@ -7,7 +7,10 @@ It is a thin layer on top of three packages:
 - [`Cosmonstants.jl`](https://rafaelab.github.io/Cosmonstants.jl/), which provides the physical constants (CODATA and PDG);
 - [`UnitToggler.jl`](https://github.com/rafaelab/UnitToggler.jl), which provides the unit systems (`UnitlessSystem` and `UnitfullSystem`), through which every function returns either plain S.I. numbers or `Unitful` quantities.
 
-It also answers questions about classes of particles: whether a particle is a lepton, a hadron, a nucleus, a fermion, self-conjugate, and so on ([Identification](identification.md)).
+It also answers questions about classes of particles: whether a particle is a lepton, a hadron, a nucleus, a fermion, self-conjugate, and so on ([Identification](identification.md)), including the codes of particles [beyond the Standard Model](bsm.md).
+It gives the conventional [baryon and lepton numbers](numbers.md), lets the user choose the [nature of the neutrinos](neutrinos.md), and raises its own [exceptions](exceptions.md) when a property cannot be given.
+
+It describes one particle or nucleus at a time; reactions and processes are outside its scope.
 
 
 ## Installation
