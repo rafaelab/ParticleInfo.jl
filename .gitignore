@@ -1,6 +1,7 @@
 .claude/
 .codex/
 .DS_Store
+AGENTS.md
 CLAUDE.md
 Manifest.toml
 docs/.DS_Store
