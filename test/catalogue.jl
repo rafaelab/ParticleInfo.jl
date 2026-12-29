@@ -46,9 +46,9 @@ end
 		@test all(code -> getCharge(U, code) === _referenceCharge(U, code), _catalogueCodes)
 		@test all(code -> getMass(U, PDGID(code)) === getMass(U, Particle(code)) === getMass(U, code), codesWithMass)
 		for code ∈ codesWithoutMass
-			@test_throws ArgumentError getMass(U, code)
-			@test_throws ArgumentError getRestEnergy(U, code)
-			@test_throws ArgumentError getCorpuscleMass(U, code)
+			@test_throws ErrorParticlePropertyUnknown getMass(U, code)
+			@test_throws ErrorParticlePropertyUnknown getRestEnergy(U, code)
+			@test_throws ErrorParticlePropertyUnknown getCorpuscleMass(U, code)
 		end
 	end
 	@test all(code -> getChargeNumber(code) === _referenceChargeNumber(code), _catalogueCodes)

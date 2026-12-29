@@ -18,4 +18,40 @@ The catalogue of `Corpuscles.jl` provides masses, charges, spins, names, and ant
 const ParticleType = Union{Particle, PDGID, Integer}
 
 
+
+
+
+
+
+
+###################################################################################################
+#                                       useful type aliases                                       #
+###################################################################################################
+
+
+@doc """
+	MaybeUnitful{T}
+
+A plain number, which is an S.I. value, or a `Unitful` quantity of type `T` (e.g., `MaybeUnitful{Unitful.Mass}`).
+"""
+const MaybeUnitful{T} = Union{Real, T}
+
+
+@doc """
+	MassLike
+
+Mass-like quantity: a plain number, in kg, a `Unitful` mass, or a `Unitful` energy, taken as the rest energy ``m c^2``.
+"""
+const MassLike = Union{Real, Unitful.Mass, Unitful.Energy}
+
+
+@doc """
+	EnergyLike
+
+Energy-like quantity: a plain number, in J, or a `Unitful` energy.
+"""
+const EnergyLike = MaybeUnitful{Unitful.Energy}
+
+
+
 # ----------------------------------------------------------------------------------------------- #

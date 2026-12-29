@@ -1,4 +1,5 @@
 export
+	isSpeciesKnown,
 	isLepton,
 	isQuark,
 	isMeson,
@@ -17,10 +18,6 @@ export
 	isNucleon,
 	isNucleus,
 	isHypernucleus,
-	isALP,
-	isDyon,
-	isQBall,
-	isGraviton,
 	isHiggs,
 	isSelfConjugate,
 	isCharged,
@@ -33,6 +30,63 @@ export
 ###################################################################################################
 #                                      type identification                                        #
 ###################################################################################################
+
+
+
+
+# ----------------------------------------------------------------------------------------------- #
+#
+@doc """
+	isSpeciesKnown(id)
+
+Test whether the baryon and lepton numbers of a particle follow from its PDG code (see [`getBaryonNumber`](@ref) and [`getLeptonNumber`](@ref)).
+This is the case for:
+- the six quarks, the three charged leptons, the three neutrinos, and their antiparticles;
+- mesons, baryons, and nuclei (including hypernuclei);
+- gauge bosons (including the graviton, see [`isGaugeBoson`](@ref)), the Higgs boson, and axion-like particles (see [`isALP`](@ref)), for which both numbers are taken as zero, as is conventional.
+
+Other codes are not known, because the numbers are not zero, or depend on the model: diquarks, the fourth generation, and the other particles beyond the Standard Model (see [`isBSM`](@ref)), such as leptoquarks, excited leptons, and supersymmetric particles, including R-hadrons.
+The custom codes 9900000 to 9999999 are not known either, since their digits have no fixed meaning.
+
+# Input
+- `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
+
+# Output
+- `Bool`
+
+# Example
+```julia
+isSpeciesKnown(-2212) # true
+isSpeciesKnown(42) # false (leptoquark)
+```
+"""
+function isSpeciesKnown(id::ParticleType)
+	code = abs(getPDGCode(id))
+
+	isNucleus(id) && return first(_getNucleusAZ(code)) ≥ 1
+	(1 ≤ code ≤ 6 || 11 ≤ code ≤ 16) && return true
+	(isGaugeBoson(id) || isHiggs(id) || isALP(id)) && return true
+
+	# isBaryon and isMeson only read the last four digits, so they accept R-hadrons and custom codes
+	first(_getModelDigits(id)) ∈ 1 : 8 && return false
+	9900000 ≤ code ≤ 9999999 && return false
+
+	return isBaryon(id) || isMeson(id)
+end
+
+
+@doc """
+	_checkIsSpeciesKnown(id, property)
+
+Throw an [`ErrorParticlePropertyUnknown`](@ref) if the quantum number `property` (`:baryonNumber` or `:leptonNumber`) does not follow from the PDG code of the particle (see [`isSpeciesKnown`](@ref)).
+"""
+@inline _checkIsSpeciesKnown(id::ParticleType, property::Symbol) = begin
+	if ! isSpeciesKnown(id)
+		throw(ErrorParticlePropertyUnknown(getPDGCode(id), property))
+	end
+	return nothing
+end
+
 
 
 # ----------------------------------------------------------------------------------------------- #
@@ -140,20 +194,8 @@ As in `Corpuscles.jl`, which stores PDG codes as `Int32`, a code outside the ran
 end
 
 
-@doc _generateIsParticleDocString(:isALP, "axion-like particle"; extraInfo = "This is a custom definition for ALPs, as a scalar dark-matter particle (PDG code 51).")
-@inline isALP(id::ParticleType) = getPDGCode(id) == 51
-
-@doc _generateIsParticleDocString(:isDyon, "dyon")
-@inline isDyon(id::ParticleType) = Corpuscles.isdyon(getPDGCode(id))
-
-@doc _generateIsParticleDocString(:isQBall, "Q-ball"; extraInfo = "A Q-ball is a particle-like soliton of a scalar field theory, with a conserved global charge Q, commonly considered as a dark-matter candidate.")
-@inline isQBall(id::ParticleType) = Corpuscles.isQball(getPDGCode(id))
-
 @doc _generateIsParticleDocString(:isHypernucleus, "hypernucleus"; extraInfo = "A hypernucleus is a nucleus containing one or more strange quarks. Hypernuclei are not supported by this package.")
 @inline isHypernucleus(id::ParticleType) = isNucleus(id) && (abs(getPDGCode(id)) ÷ 10_000_000) % 10 ≠ 0
-
-@doc _generateIsParticleDocString(:isGraviton, "graviton"; extraInfo = "This is a custom definition for the graviton, as a massless spin-2 particle (PDG code 39).")
-@inline isGraviton(id::ParticleType) = abs(getPDGCode(id)) == 39
 
 @doc _generateIsParticleDocString(:isHiggs, "Higgs boson"; extraInfo = "This is a custom definition for the Higgs boson, as a massive spin-0 particle (PDG code 25).")
 @inline isHiggs(id::ParticleType) = abs(getPDGCode(id)) == 25
@@ -168,22 +210,30 @@ end
 #
 @doc """
 	isSelfConjugate(id)
+	isSelfConjugate(id, nature)
 
 Test whether a particle is its own antiparticle (e.g., the photon, the π⁰, and the Z⁰), according to the catalogue of `Corpuscles.jl`.
 A particle is self-conjugate if the catalogue does not list a distinct antiparticle for it.
 Particles absent from the catalogue (e.g., nuclei) are assumed to have a distinct antiparticle.
 Neutrinos are treated as Dirac particles, as in the catalogue; whether they are Majorana particles is an open experimental question.
+With a `nature`, neutrinos follow it instead (see [`AbstractNeutrinoNature`](@ref)); it has no effect on other particles.
 
 # Input
 - `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
+- `nature` [`AbstractNeutrinoNature`]: nature of the neutrinos
 
 # Output
 - `Bool`
+
+# Exceptions
+- `ErrorNeutrinoNatureUnspecified` for neutrinos, if the `nature` is [`NeutrinoUnspecifiedNature`](@ref)
+- `ArgumentError` for neutrinos with a `nature`, if their flavour is not one of the three known ones
 
 # Example
 ```julia
 isSelfConjugate(22) # true
 isSelfConjugate(-11) # false
+isSelfConjugate(12, NeutrinoMajorana(1e-37)) # true
 ```
 """
 function isSelfConjugate(id::ParticleType)
@@ -196,6 +246,8 @@ function isSelfConjugate(id::ParticleType)
 	end
 	return getPDGCode(- particle) == idAbsolute
 end
+
+@inline isSelfConjugate(id::ParticleType, nature::AbstractNeutrinoNature) = isNeutrino(id) ? _isNeutrinoSelfConjugate(id, nature) : isSelfConjugate(id)
 
 
 # ----------------------------------------------------------------------------------------------- #
@@ -239,7 +291,7 @@ Test whether a particle is a scalar (spin 0), using [`getSpinNumber`](@ref).
 - `Bool`
 
 # Exceptions
-- `ArgumentError` if the spin of the particle is unknown (see [`getSpinNumber`](@ref))
+- `ErrorParticlePropertyUnknown` if the spin of the particle is unknown (see [`getSpinNumber`](@ref))
 """
 @inline isScalar(id::ParticleType) = iszero(getSpinNumber(id))
 
@@ -256,7 +308,7 @@ Test whether a particle is a vector (spin 1), using [`getSpinNumber`](@ref).
 - `Bool`
 
 # Exceptions
-- `ArgumentError` if the spin of the particle is unknown (see [`getSpinNumber`](@ref))
+- `ErrorParticlePropertyUnknown` if the spin of the particle is unknown (see [`getSpinNumber`](@ref))
 """
 @inline isVector(id::ParticleType) = getSpinNumber(id) == 1
 
@@ -273,7 +325,7 @@ Test whether a particle is a tensor (spin 2), using [`getSpinNumber`](@ref).
 - `Bool`
 
 # Exceptions
-- `ArgumentError` if the spin of the particle is unknown (see [`getSpinNumber`](@ref))
+- `ErrorParticlePropertyUnknown` if the spin of the particle is unknown (see [`getSpinNumber`](@ref))
 """
 @inline isTensor(id::ParticleType) = getSpinNumber(id) == 2
 
@@ -282,19 +334,27 @@ Test whether a particle is a tensor (spin 2), using [`getSpinNumber`](@ref).
 #
 @doc """
 	getAntiparticle(id)
+	getAntiparticle(id, nature)
 
 Antiparticle of a particle, of the same type as the input, obtained by reversing the sign of its PDG code.
 Self-conjugate particles (see [`isSelfConjugate`](@ref)) are their own antiparticles.
+Without a `nature`, neutrinos are treated as Dirac particles.
+Majorana neutrinos keep their code, including its sign: 14 and -14 are then the same particle, produced in different ways.
 
 # Input
 - `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
+- `nature` [`AbstractNeutrinoNature`]: nature of the neutrinos; it has no effect on other particles
 
 # Output
 - `Integer`, `PDGID`, or `Particle`, matching the type of `id`
+
+# Exceptions
+- for neutrinos with a `nature`, those of [`isSelfConjugate`](@ref)
 """
 @inline getAntiparticle(id::Integer) = isSelfConjugate(id) ? id : - id
 @inline getAntiparticle(id::PDGID) = isSelfConjugate(id) ? id : PDGID(- id.value)
 @inline getAntiparticle(id::Particle) = - id
+@inline getAntiparticle(id::ParticleType, nature::AbstractNeutrinoNature) = isNeutrino(id) && isSelfConjugate(id, nature) ? id : getAntiparticle(id)
 
 
 # ----------------------------------------------------------------------------------------------- #

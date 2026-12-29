@@ -19,7 +19,7 @@ end
 	@test getParticleName(1001183000) == "^{300}_{118}\\text{Og}"
 	@test_throws ArgumentError getParticleName(1001193000)
 	@test_throws ArgumentError getParticleName(1010010030)
-	@test_throws ArgumentError getParticleName(39)
+	@test_throws ErrorParticleNotInCatalogue getParticleName(39)
 end
 
 
@@ -72,17 +72,17 @@ end
 	@test isapprox(ustrip(u"kg", getCorpuscleMass(321)), getCorpuscleMass(ɄnitSys, -321); rtol = 1e-14)
 	@test isapprox(getCorpuscleMass(ɄnitSys, 11), ɄnitSys.mₑ; rtol = 1e-9)
 	@test @inferred(getCorpuscleMass(ɄnitSys, 321)) isa Float64
-	@test_throws ArgumentError getCorpuscleMass(ɄnitSys, 12)
-	@test_throws ArgumentError getCorpuscleMass(ɄnitSys, 39)
+	@test_throws ErrorParticlePropertyUnknown getCorpuscleMass(ɄnitSys, 12)
+	@test_throws ErrorParticleNotInCatalogue getCorpuscleMass(ɄnitSys, 39)
 end
 
 
 @testset "properties: getMass (exceptions)" begin
-	@test_throws ArgumentError getMass(ɄnitSys, 51)
-	@test_throws ArgumentError getMass(UnitSys, 4110000)
-	@test_throws ArgumentError getMass(ɄnitSys, 12)
-	@test_throws ArgumentError getMass(UnitSys, -16)
-	@test_throws ArgumentError getMass(ɄnitSys, 39)
+	@test_throws ErrorParticleNotInCatalogue getMass(ɄnitSys, 51)
+	@test_throws ErrorParticleNotInCatalogue getMass(UnitSys, 4110000)
+	@test_throws ErrorParticlePropertyUnknown getMass(ɄnitSys, 12)
+	@test_throws ErrorParticlePropertyUnknown getMass(UnitSys, -16)
+	@test_throws ErrorParticleNotInCatalogue getMass(ɄnitSys, 39)
 end
 
 
@@ -112,7 +112,7 @@ end
 	@test getChargeNumber(1000260560) === 26 // 1
 	@test getChargeNumber(-1000260560) === -26 // 1
 	@test getChargeNumber(PDGID(2212)) === getChargeNumber(Particle(2212)) === 1 // 1
-	@test_throws ArgumentError getChargeNumber(4110000)
+	@test_throws ErrorParticlePropertyUnknown getChargeNumber(4110000)
 end
 
 
@@ -125,7 +125,7 @@ end
 	@test isapprox(ustrip(u"C", getCharge(UnitSys, 1000260560)), 26 * ɄnitSys.e; rtol = 1e-15)
 	@test iszero(getCharge(ɄnitSys, 22))
 	@test @inferred(getCharge(ɄnitSys, 11)) isa Float64
-	@test_throws ArgumentError getCharge(ɄnitSys, 4110000)
+	@test_throws ErrorParticlePropertyUnknown getCharge(ɄnitSys, 4110000)
 end
 
 
@@ -143,8 +143,8 @@ end
 	@test getSpinNumber(2214) === 3 // 2
 	@test getSpinNumber(1000010010) === 1 // 2
 	@test getSpinNumber(PDGID(2212)) === getSpinNumber(Particle(2212)) === 1 // 2
-	@test_throws ArgumentError getSpinNumber(1000020040)
-	@test_throws ArgumentError getSpinNumber(-1000020030)
+	@test_throws ErrorParticlePropertyUnknown getSpinNumber(1000020040)
+	@test_throws ErrorParticlePropertyUnknown getSpinNumber(-1000020030)
 end
 
 
@@ -156,7 +156,7 @@ end
 	@test dimension(getSpin(UnitSys, 11)) == dimension(u"J * s")
 	@test isapprox(ustrip(u"J * s", getSpin(UnitSys, 2214)), 3 * ɄnitSys.ħ / 2; rtol = 1e-15)
 	@test @inferred(getSpin(ɄnitSys, 11)) isa Float64
-	@test_throws ArgumentError getSpin(UnitSys, 1000260560)
+	@test_throws ErrorParticlePropertyUnknown getSpin(UnitSys, 1000260560)
 end
 
 
@@ -201,21 +201,21 @@ end
 	for U ∈ (ɄnitSys, UnitSys)
 		# not in the catalogue of Corpuscles.jl (graviton, ALP, a code that is not assigned)
 		for code ∈ (39, 51, 9999999)
-			@test_throws ArgumentError getMass(U, code)
-			@test_throws ArgumentError getRestEnergy(U, code)
+			@test_throws ErrorParticleNotInCatalogue getMass(U, code)
+			@test_throws ErrorParticleNotInCatalogue getRestEnergy(U, code)
 		end
-		@test_throws ArgumentError getCorpuscleMass(U, 1000020040)
+		@test_throws ErrorParticleNotInCatalogue getCorpuscleMass(U, 1000020040)
 
 		# mass not tabulated (placeholder -1 MeV/c² in the catalogue), also for antiparticles
-		@test_throws ArgumentError getRestEnergy(U, -12)
-		@test_throws ArgumentError getCorpuscleMass(U, 14)
+		@test_throws ErrorParticlePropertyUnknown getRestEnergy(U, -12)
+		@test_throws ErrorParticlePropertyUnknown getCorpuscleMass(U, 14)
 
 		# Corpuscles.jl stores PDG codes as Int32
 		@test_throws InexactError getMass(U, 3_000_000_000)
 		@test_throws InexactError getRestEnergy(U, -3_000_000_000)
 		@test_throws InexactError getCharge(U, 3_000_000_000)
 	end
-	@test_throws ArgumentError getChargeNumber(4110000)
+	@test_throws ErrorParticlePropertyUnknown getChargeNumber(4110000)
 	@test_throws InexactError getChargeNumber(2_147_483_648)
 end
 

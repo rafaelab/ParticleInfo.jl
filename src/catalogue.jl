@@ -27,8 +27,7 @@ The conversion from MeV/c² is resolved at run time, since the type of the mass 
 end
 
 
-# ----------------------------------------------------------------------------------------------- #
-#
+
 @doc """
 	_catalogueMasses
 
@@ -51,8 +50,7 @@ Codes whose charge cannot be determined are left out.
 const _catalogueThreeCharges = Dict{Int, Int}(Int(pdgid.value) => Int(Corpuscles.threecharge(pdgid)) for pdgid ∈ keys(_catalogueSource) if ! isnothing(Corpuscles.threecharge(pdgid)))
 
 
-# ----------------------------------------------------------------------------------------------- #
-#
+
 @doc """
 	_isCatalogueCurrent()
 
@@ -69,7 +67,7 @@ Changes made in place to the dictionary of the catalogue are not detected.
 	_getCatalogueMass(code)
 
 Mass of the particle with PDG code `code` in the catalogue of `Corpuscles.jl`, in kg, as a `Float64` (negative if it is not tabulated).
-It is read from [`_catalogueMasses`](@ref) if the catalogue is current (see [`_isCatalogueCurrent`](@ref)) and contains `code`; otherwise, it is read from the catalogue itself, which raises the errors of [`_getCatalogueParticle`](@ref) (e.g., an `ArgumentError` if `code` is not in the catalogue).
+It is read from [`_catalogueMasses`](@ref) if the catalogue is current (see [`_isCatalogueCurrent`](@ref)) and contains `code`; otherwise, it is read from the catalogue itself, which raises the errors of [`_getCatalogueParticle`](@ref) (e.g., an [`ErrorParticleNotInCatalogue`](@ref) if `code` is not in the catalogue).
 """
 @inline _getCatalogueMass(code::Integer) = begin
 	_isCatalogueCurrent() || return _getCatalogueParticleMass(_getCatalogueParticle(code))

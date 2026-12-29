@@ -14,6 +14,13 @@ import Cosmonstants:
 import ParticleInfo:
 	ɄnitSys,
 	UnitSys,
+	ErrorParticleNotInCatalogue,
+	ErrorParticlePropertyUnknown,
+	ErrorNeutrinoNatureUnspecified,
+	NeutrinoUnspecified,
+	getNeutrinoRestEnergy,
+	getNeutrinoHelicities,
+	getNeutrinoFlavour,
 	getNucleusMass,
 	getNucleusName,
 	doesElementExist,
@@ -43,4 +50,8 @@ include("nucleus.jl")
 include("utils.jl")
 include("properties.jl")
 include("catalogue.jl")
+include("neutrinos.jl")
+include("bsm.jl")
+include("conservation.jl")
+include("exceptions.jl")
 

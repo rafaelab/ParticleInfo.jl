@@ -68,10 +68,6 @@ isMuon
 isNucleon
 isNucleus
 isHypernucleus
-isALP
-isDyon
-isQBall
-isGraviton
 isHiggs
 isFermion
 isBoson
@@ -81,6 +77,61 @@ isTensor
 isSelfConjugate
 isCharged
 getAntiparticle
+```
+
+
+## Beyond the Standard Model
+
+```@docs
+isBSM
+isFourthGeneration
+isLeptoquark
+isDarkMatter
+isSupersymmetric
+isRHadron
+isTechnicolour
+isExcitedFermion
+isHiddenValley
+isKaluzaKlein
+isALP
+isDyon
+isQBall
+isGraviton
+```
+
+
+## Neutrinos
+
+```@docs
+AbstractNeutrinoNature
+NeutrinoUnspecifiedNature
+NeutrinoStandardModel
+NeutrinoDirac
+NeutrinoMajorana
+getNeutrinoRestEnergy
+getNeutrinoHelicities
+getNeutrinoFlavour
+```
+
+
+## Additive quantum numbers
+
+```@docs
+isSpeciesKnown
+getBaryonNumber
+getLeptonNumber
+getElectronNumber
+getMuonNumber
+getTauNumber
+```
+
+
+## Exceptions
+
+```@docs
+ErrorParticleNotInCatalogue
+ErrorParticlePropertyUnknown
+ErrorNeutrinoNatureUnspecified
 ```
 
 
@@ -103,4 +154,14 @@ _catalogueThreeCharges
 _getCatalogueParticleMass
 _getCatalogueMass
 _isCatalogueCurrent
+_getModelDigits
+_checkIsSpeciesKnown
+getLeptonFlavourNumber
+_isNeutrinoSelfConjugate
+MaybeUnitful
+MassLike
+EnergyLike
+computeNeutrinoRestEnergies
+_computeNeutrinoRestEnergy
+_propertyNames
 ```

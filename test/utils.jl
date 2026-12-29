@@ -85,7 +85,7 @@ end
 @testset "utils: isScalar" begin
 	@test all(isScalar, (25, 51, 111, 211))
 	@test ! any(isScalar, (11, 22, 39))
-	@test_throws ArgumentError isScalar(1000020040)
+	@test_throws ErrorParticlePropertyUnknown isScalar(1000020040)
 end
 
 
@@ -104,7 +104,7 @@ end
 @testset "utils: isVector and isTensor" begin
 	@test all(isVector, (22, 23, -24, 113)) && ! any(isVector, (11, 25, 39))
 	@test isTensor(39) && ! isTensor(22)
-	@test_throws ArgumentError isVector(1000020040)
+	@test_throws ErrorParticlePropertyUnknown isVector(1000020040)
 end
 
 

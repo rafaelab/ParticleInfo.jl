@@ -15,8 +15,6 @@ Its constants are the unitless constants of `Cosmonstants.jl`, available as its 
 const ɄnitSys = UnitlessSystem()
 
 
-# ----------------------------------------------------------------------------------------------- #
-#
 @doc """
 	UnitSys
 

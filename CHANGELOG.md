@@ -3,6 +3,30 @@
 
 
 ---
+## [current]
+
+### Exceptions
+
+- **Breaking:** some failures that raised an `ArgumentError` now raise exceptions of their own, which are not subtypes of it: `ErrorParticleNotInCatalogue` (particle absent from the catalogue of `Corpuscles.jl`), `ErrorParticlePropertyUnknown` (untabulated mass, or unknown charge, spin, baryon number, or lepton number), and `ErrorNeutrinoNatureUnspecified` (property that depends on an unspecified neutrino nature). They are public, but not exported. Invalid arguments still raise an `ArgumentError`.
+
+### Neutrinos
+
+- Natures of neutrinos: `NeutrinoStandardModel`, `NeutrinoDirac`, `NeutrinoMajorana`, and `NeutrinoUnspecifiedNature` (exported), and `AbstractNeutrinoNature` (public). `NeutrinoDirac` and `NeutrinoMajorana` take one mass, or one per flavour: plain numbers in kg, `Unitful` masses, or `Unitful` rest energies.
+- `getMass`, `getRestEnergy`, `isSelfConjugate`, and `getAntiparticle` accept a nature as their last argument, e.g., `getMass(12, NeutrinoStandardModel())`. Without it, they are unchanged: the masses of neutrinos are still unknown (`ErrorParticlePropertyUnknown`).
+- `getNeutrinoRestEnergy` and `getNeutrinoHelicities` (exported).
+- `getNeutrinoFlavour` (public): 1, 2, or 3 for the electron, muon, and tau flavours.
+
+### Quantum numbers
+
+- `getBaryonNumber`, `getLeptonNumber`, `getElectronNumber`, `getMuonNumber`, and `getTauNumber`, exact numbers obtained from the PDG code.
+- `isSpeciesKnown` tests whether these numbers follow from the PDG code; if they do not (e.g., for diquarks, leptoquarks, and supersymmetric particles), the functions above raise an `ErrorParticlePropertyUnknown`.
+
+### Particles beyond the Standard Model
+
+- `isBSM`, and predicates for classes of particles: `isFourthGeneration`, `isLeptoquark`, `isDarkMatter`, `isSupersymmetric`, `isRHadron`, `isTechnicolour`, `isExcitedFermion`, `isHiddenValley`, and `isKaluzaKlein`.
+
+
+---
 ## 0.3.1 - 2026-12-27
 
 ### Dependencies
