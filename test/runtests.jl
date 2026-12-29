@@ -28,6 +28,10 @@ import ParticleInfo:
 	getCorpuscleMass
 
 
+###################################################################################################
+#                                   version-specific workarounds                                  #
+###################################################################################################
+
 # This solves issue #1 (https://github.com/rafaelab/ParticleInfo.jl/issues/1)
 # `@allocated` after a warm-up call, inside a function, since globals allocate
 @static if VERSION < v"1.12"
@@ -44,14 +48,43 @@ else
 end
 
 
+###################################################################################################
+#                                      format of the summary                                      #
+###################################################################################################
 
-include("units.jl")
-include("nucleus.jl")
-include("utils.jl")
-include("properties.jl")
-include("catalogue.jl")
-include("neutrinos.jl")
-include("bsm.jl")
-include("conservation.jl")
-include("exceptions.jl")
+# Pad the name of a test set with spaces up to `lineLength` characters. 
+# The columns of the summaries ("Pass", "Total", "Time") are aligned.
+# Names that do not fit are broken into two lines, at a space if possible.
+function formatTestName(name::AbstractString; lineLength::Integer = 80)
+	length(name) < lineLength && return rpad(name, lineLength)
+
+	idxLimit = nextind(name, 0, lineLength)
+	idxSpace = findprev(' ', name, idxLimit)
+	firstLine = isnothing(idxSpace) ? first(name, lineLength - 1) : name[1 : prevind(name, idxSpace)]
+	secondLine = lstrip(chopprefix(name, firstLine))
+	return firstLine * "\n" * rpad(secondLine, lineLength)
+end
+
+
+# Apply `formatTestName` to the outermost test sets of a file: `include(formatTestSet, file)`.
+# The files themselves do not depend on it, so that each of them can also be run separately.
+formatTestSet(expression) = expression
+function formatTestSet(expression::Expr)
+	if expression.head === :macrocall && first(expression.args) === Symbol("@testset")
+		return Expr(:macrocall, map(arg -> arg isa String ? formatTestName(arg) : arg, expression.args)...)
+	end
+	return expression
+end
+
+
+
+include(formatTestSet, "units.jl")
+include(formatTestSet, "nucleus.jl")
+include(formatTestSet, "utils.jl")
+include(formatTestSet, "properties.jl")
+include(formatTestSet, "catalogue.jl")
+include(formatTestSet, "neutrinos.jl")
+include(formatTestSet, "bsm.jl")
+include(formatTestSet, "conservation.jl")
+include(formatTestSet, "exceptions.jl")
 
