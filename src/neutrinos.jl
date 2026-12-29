@@ -456,7 +456,7 @@ end
 
 function _computeNeutrinoMasses(::NeutrinoMassHierarchyInverted, m₃::MassLike, Δm²₂₁::SquaredEnergyLike, Δm²₃₂::SquaredEnergyLike)
 	U = getUnitSystem(m₃, Δm²₂₁, Δm²₃₂)
-	if zero(Δm²₂₁) ≥ Δm²₂₁ || Δm²₂₁ < - Δm²₃₂
+	if zero(Δm²₂₁) ≥ Δm²₂₁ || Δm²₂₁ ≥ - Δm²₃₂
 		throw(ArgumentError("The inverted hierarchy requires 0 < Δm²₂₁ < -Δm²₃₂, but Δm²₂₁ = $Δm²₂₁ and Δm²₃₂ = $Δm²₃₂ were given."))
 	end
 	m₁ = _computeHeavierMass(U, m₃, - Δm²₃₂ - Δm²₂₁)
