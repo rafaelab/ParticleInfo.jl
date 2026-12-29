@@ -7,7 +7,7 @@ Preserve the conventions below; existing inconsistencies are not a reason to rep
 ## Scope
 
 ParticleInfo.jl is a thin, fast layer over Corpuscles.jl: properties of particles (mass, rest energy, charge, spin, names, classes, antiparticles) and of nuclei, from their PDG codes.
-Inputs are particle identifiers, never physical quantities: `ParticleType = Union{Particle, PDGID, Integer}` (`src/types.jl`); the only exception is the masses or rest energies given to the natures of neutrinos (`src/neutrinos.jl`).
+Inputs are particle identifiers, never physical quantities: `ParticleType = Union{Particle, PDGID, Integer}` (`src/types.jl`); the only exception is the masses (or rest energies), and the differences of squared masses, given to the natures of neutrinos (`src/neutrinos.jl`).
 Constants come from Cosmonstants.jl; the unit systems and `unitifyQuantity` come from UnitToggler.jl.
 
 
@@ -31,7 +31,7 @@ julia --project=docs --startup-file=no -e 'using Pkg; Pkg.instantiate(); include
 - `nucleus.jl`: nuclei decoded from the digits of their PDG codes (`±10LZZZAAAI`); nuclear masses are the sum of the free-nucleon masses (binding energy neglected).
 - `utils.jl`: predicates (`isLepton`, `isNucleus`, …) and `getAntiparticle`.
 - `properties.jl`: `getMass`, `getRestEnergy`, `getCharge`, `getSpin`, and their dimensionless counterparts.
-- `neutrinos.jl`: the natures of neutrinos (`AbstractNeutrinoNature`), and their rest energies and helicities.
+- `neutrinos.jl`: the natures of neutrinos (`AbstractNeutrinoFamily{H}`), with the hierarchy of their masses as a trait `H`, and their rest energies and helicities.
 - `bsm.jl`: predicates for particles beyond the Standard Model.
 - `conservation.jl`: baryon and lepton numbers.
 - `precompile.jl`: the PrecompileTools workload; it fails at precompilation if a property function breaks.

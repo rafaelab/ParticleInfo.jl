@@ -21,7 +21,7 @@ They are direct subtypes of `Exception`.
 | --- | --- | --- |
 | [`ErrorParticleNotInCatalogue`](@ref) | the catalogue of `Corpuscles.jl` has no entry for the particle, which is needed, e.g., for its mass or name | `code` |
 | [`ErrorParticlePropertyUnknown`](@ref) | the mass is not tabulated, or a charge, spin, baryon number, or lepton number does not follow from the code | `code`, `property` |
-| [`ErrorNeutrinoNatureUnspecified`](@ref) | a property depends on the [nature of a neutrino](neutrinos.md), and it is [`NeutrinoUnspecifiedNature`](@ref) | `code`, `property` |
+| [`ErrorNeutrinoNatureUnspecified`](@ref) | a property depends on the [nature of a neutrino](neutrinos.md), and it is [`NeutrinoFamilyUnspecified`](@ref) | `code`, `property` |
 
 "Not in the catalogue" does not mean "does not exist": ⁴He (code 1000020040), like all nuclei with their nuclear-style codes, is not in the catalogue, and the package builds its mass and name instead.
 For masses, the `code` of this exception is the absolute value of the PDG code.
@@ -29,7 +29,7 @@ For masses, the `code` of this exception is the absolute value of the PDG code.
 The field `property` is a `Symbol`: `:mass`, `:charge`, `:spin`, `:baryonNumber`, or `:leptonNumber` for an [`ErrorParticlePropertyUnknown`](@ref), and `:restEnergy` (also for the mass), `:helicity`, or `:selfConjugacy` for an [`ErrorNeutrinoNatureUnspecified`](@ref).
 
 ```@example exceptions
-for f in (() -> getMass(39), () -> getMass(12), () -> getMass(12, NeutrinoUnspecifiedNature()))
+for f in (() -> getMass(39), () -> getMass(12), () -> getMass(12, NeutrinoFamilyUnspecified()))
     try
         f()
     catch exception

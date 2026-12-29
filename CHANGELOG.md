@@ -11,10 +11,11 @@
 
 ### Neutrinos
 
-- Natures of neutrinos: `NeutrinoStandardModel`, `NeutrinoDirac`, `NeutrinoMajorana`, and `NeutrinoUnspecifiedNature` (exported), and `AbstractNeutrinoNature` (public). `NeutrinoDirac` and `NeutrinoMajorana` take one mass, or one per flavour: plain numbers in kg, `Unitful` masses, or `Unitful` rest energies.
-- `getMass`, `getRestEnergy`, `isSelfConjugate`, and `getAntiparticle` accept a nature as their last argument, e.g., `getMass(12, NeutrinoStandardModel())`. Without it, they are unchanged: the masses of neutrinos are still unknown (`ErrorParticlePropertyUnknown`).
+- Natures of neutrinos: `NeutrinoFamilyStandardModel`, `NeutrinoFamilyDirac`, `NeutrinoFamilyMajorana`, and `NeutrinoFamilyUnspecified` (exported), and `AbstractNeutrinoFamily` (public). `NeutrinoFamilyDirac` and `NeutrinoFamilyMajorana` take one mass, three masses, or the lightest mass and the differences of squared masses `(Δm²₂₁, Δm²₃₂)`. The masses are plain numbers in kg, `Unitful` masses, or `Unitful` rest energies; the differences are squared energies, as plain numbers in J², or `Unitful` quantities (e.g., in eV²). They store the masses as given, and their first type parameter follows them (`Real`, `Unitful.Mass`, or `Unitful.Energy`). Every rest energy must be positive and finite, except that of the lightest neutrino in the normal and inverted hierarchies, which can be zero.
+- `getMass`, `getRestEnergy`, `isSelfConjugate`, and `getAntiparticle` accept a nature as their last argument, e.g., `getMass(12, NeutrinoFamilyStandardModel())`. Without it, they are unchanged: the masses of neutrinos are still unknown (`ErrorParticlePropertyUnknown`).
 - `getNeutrinoRestEnergy` and `getNeutrinoHelicities` (exported).
 - `getNeutrinoFlavour` (public): 1, 2, or 3 for the electron, muon, and tau flavours.
+- The hierarchy of the masses is a trait of a family, the parameter `H` of `AbstractNeutrinoFamily{H}`, given to the constructors of `NeutrinoFamilyDirac` and `NeutrinoFamilyMajorana` as the last argument, checked against the masses, and returned by `getNeutrinoMassHierarchy` (exported): `NeutrinoMassHierarchyNormal`, `NeutrinoMassHierarchyInverted`, `NeutrinoMassHierarchyDegenerate` (one mass for the three neutrinos, and the Standard Model), or `NeutrinoMassHierarchyUnspecified` (exported), subtypes of `AbstractNeutrinoMassHierarchy` (public).
 
 ### Quantum numbers
 

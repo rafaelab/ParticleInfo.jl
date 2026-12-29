@@ -55,7 +55,7 @@ Particles and antiparticles have the same mass.
 
 Every mass comes from the catalogue of `Corpuscles.jl` (PDG values, see [`getCorpuscleMass`](@ref)); nuclei are built from the masses of the proton and the neutron in that catalogue (see [`getNucleusMass`](@ref)).
 Particles whose mass is not tabulated there (e.g., the neutrinos, for which `Corpuscles.jl` stores a placeholder) raise an [`ErrorParticlePropertyUnknown`](@ref), and those absent from it (e.g., the graviton) an [`ErrorParticleNotInCatalogue`](@ref).
-With a `nature`, the masses of the neutrinos come from it instead (see [`AbstractNeutrinoNature`](@ref)), as their rest energies divided by c².
+With a `nature`, the masses of the neutrinos come from it instead (see [`AbstractNeutrinoFamily`](@ref)), as their rest energies divided by c².
 
 The masses of the quarks are not kinematic rest masses, since quarks are confined: they are running masses in the MS-bar scheme (at μ = 2 GeV for u, d, and s, and at μ = m̄ for c and b), except for the top quark, whose mass comes from direct measurements.
 
@@ -65,11 +65,11 @@ This neglects the binding energy, so it overestimates the mass by up to about 1%
 # Input
 - `U` [`AbstractUnitSystem`]: the unit system of the output, `UnitSys` (`Unitful` quantities) or `ɄnitSys` (S.I. values) (default `UnitSys`)
 - `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
-- `nature` [`AbstractNeutrinoNature`]: nature of the neutrinos; it has no effect on other particles
+- `nature` [`AbstractNeutrinoFamily`]: nature of the neutrinos; it has no effect on other particles
 
 # Output
 - `Unitful.Mass`: the mass in kg, if `U` is `UnitSys`
-- `Float64`: the mass in kg, if `U` is `ɄnitSys` (for a neutrino with a `nature`, the type of its rest energies promoted with `Float64`)
+- `Float64`: the mass in kg, if `U` is `ɄnitSys` (for a neutrino with a `nature`, the type of its masses promoted with `Float64`)
 
 # Exceptions
 - `ErrorParticleNotInCatalogue` if the particle is not in the catalogue of `Corpuscles.jl`
@@ -82,13 +82,13 @@ This neglects the binding energy, so it overestimates the mass by up to about 1%
 getMass(11) # 9.1093837139e-31 kg
 getMass(ɄnitSys, -2212) # 1.67262192595e-27
 getMass(ɄnitSys, 1000020040) # 6.69509885302e-27 (⁴He, without binding energy)
-getMass(12, NeutrinoStandardModel()) # 0.0 kg
+getMass(12, NeutrinoFamilyStandardModel()) # 0.0 kg
 ```
 """
 @inline getMass(U::AbstractUnitSystem, id::ParticleType) = isNucleus(id) ? getNucleusMass(U, id) : getCorpuscleMass(U, id)
 @inline getMass(id::ParticleType) = getMass(UnitSys, id)
-@inline getMass(U::AbstractUnitSystem, id::ParticleType, nature::AbstractNeutrinoNature) = isNeutrino(id) ? unitifyQuantity(U, getNeutrinoRestEnergy(U, nature, id) / U.c², u"kg") : getMass(U, id)
-@inline getMass(id::ParticleType, nature::AbstractNeutrinoNature) = getMass(UnitSys, id, nature)
+@inline getMass(U::AbstractUnitSystem, id::ParticleType, nature::AbstractNeutrinoFamily) = isNeutrino(id) ? unitifyQuantity(U, getNeutrinoRestEnergy(U, nature, id) / U.c², u"kg") : getMass(U, id)
+@inline getMass(id::ParticleType, nature::AbstractNeutrinoFamily) = getMass(UnitSys, id, nature)
 
 
 
@@ -148,11 +148,11 @@ With a `nature`, the rest energies of the neutrinos come from it instead (see [`
 # Input
 - `U` [`AbstractUnitSystem`]: the unit system of the output, `UnitSys` (`Unitful` quantities) or `ɄnitSys` (S.I. values) (default `UnitSys`)
 - `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
-- `nature` [`AbstractNeutrinoNature`]: nature of the neutrinos; it has no effect on other particles
+- `nature` [`AbstractNeutrinoFamily`]: nature of the neutrinos; it has no effect on other particles
 
 # Output
 - `Unitful.Energy`: the rest energy in J, if `U` is `UnitSys`
-- `Float64`: the rest energy in J, if `U` is `ɄnitSys` (for a neutrino with a `nature`, the type of its rest energies)
+- `Float64`: the rest energy in J, if `U` is `ɄnitSys` (for a neutrino with a `nature`, a `Real` that follows the type of its masses)
 
 # Exceptions
 - the same as [`getMass`](@ref)
@@ -165,8 +165,8 @@ uconvert(u"MeV", getRestEnergy(11)) # 0.510998950691753 MeV
 """
 @inline getRestEnergy(U::AbstractUnitSystem, id::ParticleType) = unitifyQuantity(U, getMass(U, id) * U.c², u"J")
 @inline getRestEnergy(id::ParticleType) = getRestEnergy(UnitSys, id)
-@inline getRestEnergy(U::AbstractUnitSystem, id::ParticleType, nature::AbstractNeutrinoNature) = isNeutrino(id) ? getNeutrinoRestEnergy(U, nature, id) : getRestEnergy(U, id)
-@inline getRestEnergy(id::ParticleType, nature::AbstractNeutrinoNature) = getRestEnergy(UnitSys, id, nature)
+@inline getRestEnergy(U::AbstractUnitSystem, id::ParticleType, nature::AbstractNeutrinoFamily) = isNeutrino(id) ? getNeutrinoRestEnergy(U, nature, id) : getRestEnergy(U, id)
+@inline getRestEnergy(id::ParticleType, nature::AbstractNeutrinoFamily) = getRestEnergy(UnitSys, id, nature)
 
 
 ###################################################################################################

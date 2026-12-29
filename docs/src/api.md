@@ -103,14 +103,20 @@ isGraviton
 ## Neutrinos
 
 ```@docs
-AbstractNeutrinoNature
-NeutrinoUnspecifiedNature
-NeutrinoStandardModel
-NeutrinoDirac
-NeutrinoMajorana
+AbstractNeutrinoFamily
+NeutrinoFamilyUnspecified
+NeutrinoFamilyStandardModel
+NeutrinoFamilyDirac
+NeutrinoFamilyMajorana
 getNeutrinoRestEnergy
 getNeutrinoHelicities
 getNeutrinoFlavour
+AbstractNeutrinoMassHierarchy
+NeutrinoMassHierarchyNormal
+NeutrinoMassHierarchyInverted
+NeutrinoMassHierarchyDegenerate
+NeutrinoMassHierarchyUnspecified
+getNeutrinoMassHierarchy
 ```
 
 
@@ -163,7 +169,11 @@ _isNeutrinoSelfConjugate
 MaybeUnitful
 MassLike
 EnergyLike
-computeNeutrinoRestEnergies
+SquaredEnergyLike
+_buildNeutrinoMasses
+_isMassHierarchyConsistent
+_computeNeutrinoMasses
+_computeHeavierMass
 _computeNeutrinoRestEnergy
 _propertyNames
 ```

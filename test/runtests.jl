@@ -17,7 +17,7 @@ import ParticleInfo:
 	ErrorParticleNotInCatalogue,
 	ErrorParticlePropertyUnknown,
 	ErrorNeutrinoNatureUnspecified,
-	NeutrinoUnspecified,
+	NeutrinoFamilyUnspecified,
 	getNeutrinoRestEnergy,
 	getNeutrinoHelicities,
 	getNeutrinoFlavour,

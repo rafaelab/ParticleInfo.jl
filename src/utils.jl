@@ -217,24 +217,24 @@ Test whether a particle is its own antiparticle (e.g., the photon, the π⁰, an
 A particle is self-conjugate if the catalogue does not list a distinct antiparticle for it.
 Particles absent from the catalogue (e.g., nuclei) are assumed to have a distinct antiparticle.
 Neutrinos are treated as Dirac particles, as in the catalogue; whether they are Majorana particles is an open experimental question.
-With a `nature`, neutrinos follow it instead (see [`AbstractNeutrinoNature`](@ref)); it has no effect on other particles.
+With a `nature`, neutrinos follow it instead (see [`AbstractNeutrinoFamily`](@ref)); it has no effect on other particles.
 
 # Input
 - `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
-- `nature` [`AbstractNeutrinoNature`]: nature of the neutrinos
+- `nature` [`AbstractNeutrinoFamily`]: nature of the neutrinos
 
 # Output
 - `Bool`
 
 # Exceptions
-- `ErrorNeutrinoNatureUnspecified` for neutrinos, if the `nature` is [`NeutrinoUnspecifiedNature`](@ref)
+- `ErrorNeutrinoNatureUnspecified` for neutrinos, if the `nature` is [`NeutrinoFamilyUnspecified`](@ref)
 - `ArgumentError` for neutrinos with a `nature`, if their flavour is not one of the three known ones
 
 # Example
 ```julia
 isSelfConjugate(22) # true
 isSelfConjugate(-11) # false
-isSelfConjugate(12, NeutrinoMajorana(1e-37)) # true
+isSelfConjugate(12, NeutrinoFamilyMajorana(1e-37)) # true
 ```
 """
 function isSelfConjugate(id::ParticleType)
@@ -248,7 +248,7 @@ function isSelfConjugate(id::ParticleType)
 	return getPDGCode(- particle) == idAbsolute
 end
 
-@inline isSelfConjugate(id::ParticleType, nature::AbstractNeutrinoNature) = isNeutrino(id) ? _isNeutrinoSelfConjugate(id, nature) : isSelfConjugate(id)
+@inline isSelfConjugate(id::ParticleType, nature::AbstractNeutrinoFamily) = isNeutrino(id) ? _isNeutrinoSelfConjugate(id, nature) : isSelfConjugate(id)
 
 
 # ----------------------------------------------------------------------------------------------- #
@@ -344,7 +344,7 @@ Majorana neutrinos keep their code, including its sign: 14 and -14 are then the 
 
 # Input
 - `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`
-- `nature` [`AbstractNeutrinoNature`]: nature of the neutrinos; it has no effect on other particles
+- `nature` [`AbstractNeutrinoFamily`]: nature of the neutrinos; it has no effect on other particles
 
 # Output
 - `Integer`, `PDGID`, or `Particle`, matching the type of `id`
@@ -355,7 +355,7 @@ Majorana neutrinos keep their code, including its sign: 14 and -14 are then the 
 @inline getAntiparticle(id::Integer) = isSelfConjugate(id) ? id : - id
 @inline getAntiparticle(id::PDGID) = isSelfConjugate(id) ? id : PDGID(- id.value)
 @inline getAntiparticle(id::Particle) = - id
-@inline getAntiparticle(id::ParticleType, nature::AbstractNeutrinoNature) = isNeutrino(id) && isSelfConjugate(id, nature) ? id : getAntiparticle(id)
+@inline getAntiparticle(id::ParticleType, nature::AbstractNeutrinoFamily) = isNeutrino(id) && isSelfConjugate(id, nature) ? id : getAntiparticle(id)
 
 
 # ----------------------------------------------------------------------------------------------- #

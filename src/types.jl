@@ -53,5 +53,13 @@ Energy-like quantity: a plain number, in J, or a `Unitful` energy.
 const EnergyLike = MaybeUnitful{Unitful.Energy}
 
 
+@doc """
+	SquaredEnergyLike
+
+Squared-energy-like quantity: a plain number, in J², or a `Unitful` quantity with the dimensions of a squared energy (e.g., in eV²).
+"""
+const SquaredEnergyLike = MaybeUnitful{Unitful.Quantity{<: Any, dimension(u"J^2")}}
+
+
 
 # ----------------------------------------------------------------------------------------------- #

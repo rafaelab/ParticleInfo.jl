@@ -60,7 +60,7 @@ It is the sum of the numbers of the three flavours, [`getElectronNumber`](@ref),
 
 These are the conventional numbers given by the sign of the PDG code.
 They do not imply that a theory conserves them, and for neutrinos they do not depend on their nature.
-In particular, Majorana neutrinos have no definite lepton number: for them, the sign is only a label of how they were produced (see [`NeutrinoMajorana`](@ref)).
+In particular, Majorana neutrinos have no definite lepton number: for them, the sign is only a label of how they were produced (see [`NeutrinoFamilyMajorana`](@ref)).
 
 # Input
 - `id` [`ParticleType`]: PDG code (`Integer`), `PDGID`, or `Particle`

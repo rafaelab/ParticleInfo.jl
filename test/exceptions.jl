@@ -20,9 +20,9 @@ end
 	@test _catchException(() -> getSpinNumber(-1000020040)) === ErrorParticlePropertyUnknown(-1000020040, :spin)
 	@test _catchException(() -> getBaryonNumber(42)) === ErrorParticlePropertyUnknown(42, :baryonNumber)
 	@test _catchException(() -> getLeptonNumber(-42)) === ErrorParticlePropertyUnknown(-42, :leptonNumber)
-	@test _catchException(() -> getMass(-14, NeutrinoUnspecified())) === ErrorNeutrinoNatureUnspecified(-14, :restEnergy)
-	@test _catchException(() -> getNeutrinoHelicities(12, NeutrinoUnspecified())) === ErrorNeutrinoNatureUnspecified(12, :helicity)
-	@test _catchException(() -> getAntiparticle(16, NeutrinoUnspecified())) === ErrorNeutrinoNatureUnspecified(16, :selfConjugacy)
+	@test _catchException(() -> getMass(-14, NeutrinoFamilyUnspecified())) === ErrorNeutrinoNatureUnspecified(-14, :restEnergy)
+	@test _catchException(() -> getNeutrinoHelicities(12, NeutrinoFamilyUnspecified())) === ErrorNeutrinoNatureUnspecified(12, :helicity)
+	@test _catchException(() -> getAntiparticle(16, NeutrinoFamilyUnspecified())) === ErrorNeutrinoNatureUnspecified(16, :selfConjugacy)
 end
 
 
@@ -32,7 +32,7 @@ end
 	@test sprint(showerror, ErrorParticleNotInCatalogue(39)) == "ErrorParticleNotInCatalogue: the particle with PDG code 39 is not in the catalogue of Corpuscles.jl."
 	@test sprint(showerror, ErrorParticlePropertyUnknown(12, :mass)) == "ErrorParticlePropertyUnknown: the mass of the particle with PDG code 12 is unknown: it is not tabulated in Corpuscles.jl."
 	@test sprint(showerror, ErrorParticlePropertyUnknown(42, :baryonNumber)) == "ErrorParticlePropertyUnknown: the baryon number of the particle with PDG code 42 is unknown: it cannot be determined from the code."
-	@test sprint(showerror, ErrorNeutrinoNatureUnspecified(12, :restEnergy)) == "ErrorNeutrinoNatureUnspecified: the rest energy of the neutrino with PDG code 12 depends on its nature, which is unspecified: choose one, e.g., NeutrinoStandardModel()."
+	@test sprint(showerror, ErrorNeutrinoNatureUnspecified(12, :restEnergy)) == "ErrorNeutrinoNatureUnspecified: the rest energy of the neutrino with PDG code 12 depends on its nature, which is unspecified: choose one, e.g., NeutrinoFamilyStandardModel()."
 	for property ∈ keys(ParticleInfo._propertyNames)
 		@test ! isempty(sprint(showerror, ErrorParticlePropertyUnknown(1, property)))
 	end

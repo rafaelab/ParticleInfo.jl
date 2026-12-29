@@ -2,7 +2,7 @@
 #
 @setup_workload begin
 	ids = (11, -11, 22, 2212, 1000020040)
-	natures = (NeutrinoStandardModel(), NeutrinoDirac(1e-37), NeutrinoMajorana(1e-37))
+	natures = (NeutrinoFamilyStandardModel(), NeutrinoFamilyDirac(1e-37), NeutrinoFamilyMajorana(1e-37))
 
 	@compile_workload begin
 		for id ∈ ids

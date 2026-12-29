@@ -58,7 +58,7 @@ end
 @doc """
 	ErrorNeutrinoNatureUnspecified <: Exception
 
-A property of a neutrino depends on its nature, which is [`NeutrinoUnspecifiedNature`](@ref).
+A property of a neutrino depends on its nature, which is [`NeutrinoFamilyUnspecified`](@ref).
 
 # Fields
 - `code` [`Int`]: PDG code of the neutrino
@@ -70,7 +70,7 @@ struct ErrorNeutrinoNatureUnspecified <: Exception
 end
 
 Base.showerror(io::IO, exception::ErrorNeutrinoNatureUnspecified) = begin
-	return print(io, "ErrorNeutrinoNatureUnspecified: the $(_propertyNames[exception.property]) of the neutrino with PDG code $(exception.code) depends on its nature, which is unspecified: choose one, e.g., NeutrinoStandardModel().")
+	return print(io, "ErrorNeutrinoNatureUnspecified: the $(_propertyNames[exception.property]) of the neutrino with PDG code $(exception.code) depends on its nature, which is unspecified: choose one, e.g., NeutrinoFamilyStandardModel().")
 end
 
 
